@@ -1,0 +1,8 @@
+flask
+flask-cors
+requests
+ollama
+types-Flask
+openai-whisper
+ffmpeg-python
+yt-dlp
