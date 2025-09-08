@@ -1,4 +1,5 @@
 // webpack.renderer.config.js
+const path = require('path');
 module.exports = {
   // ... other properties like 'resolve' might be here ...
   module: {
@@ -27,8 +28,15 @@ module.exports = {
     ],
     
   },
+  // webpack.renderer.config.js (or the merge section in electron-react-boilerplate)
   resolve: {
-    extensions: ['.js', '.jsx'],
+    alias: {
+      '@': path.resolve(__dirname, 'src'),
+      '@core': path.resolve(__dirname, 'src/core'),
+      '@features': path.resolve(__dirname, 'src/features'),
+      '@shared': path.resolve(__dirname, 'src/shared'),
+     
+    },
+    extensions: ['.js', '.jsx', '.json'],
   },
- 
 };

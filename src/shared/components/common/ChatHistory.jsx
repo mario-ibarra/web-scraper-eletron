@@ -1,6 +1,6 @@
-// src/components/common/ChatHistoryWindow.jsx
+// src/components/common/ChatHistory.jsx
 import React, { useState, useMemo } from 'react'; // Import useMemo
-import AgentChatWindow from '../chats/AgentChatWindow';
+import ChatWindow from '@features/chat/components/ChatWindow';
 import { FolderIcon } from '@heroicons/react/24/outline';
 
 // ... (Your helper functions like formatChatAsText, saveFile, etc. remain unchanged) ...
@@ -61,7 +61,8 @@ const copyToClipboard = (text) => {
 };
 
 
-export default function ChatHistoryWindow({
+export default function ChatHistory
+({
   chats,
   onDeleteChat,
   onRenameChat,

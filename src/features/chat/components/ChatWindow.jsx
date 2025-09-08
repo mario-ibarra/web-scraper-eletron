@@ -1,9 +1,9 @@
 // src/features/chat/components/ChatWindow.jsx
 import React, { useState, useEffect, useRef } from 'react';
-import { useAppContext } from '../../core/contexts/AppContext';
-import MessageList from './MessageList';
-import ChatInput from '../../../shared/components/common/ChatInput';
-import ModelSelector from '../../../shared/components/common/ModelSelector';
+import { useAppContext } from '@core/contexts/AppContext';
+import MessageList from '@shared/components/common/MessageList';
+import ChatInput from '@shared/components/common/ChatInput';
+import ModelSelector from '@shared/components/common/ModelSelector';
 
 const ChatWindow = () => {
   const {

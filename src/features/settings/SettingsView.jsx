@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-function SettingsWindow({ onSettingsChange, fontSettings = { fontSize: 14, fontFamily: 'Inter, system-ui, sans-serif' } }) {
+function SettingsView({ onSettingsChange, fontSettings = { fontSize: 14, fontFamily: 'Inter, system-ui, sans-serif' } }) {
   const [fontSize, setFontSize] = useState(fontSettings?.fontSize || 14);
   const [fontFamily, setFontFamily] = useState(fontSettings?.fontFamily || 'Inter, system-ui, sans-serif');
 
@@ -263,4 +263,4 @@ function SettingsWindow({ onSettingsChange, fontSettings = { fontSize: 14, fontF
   );
 }
 
-export default SettingsWindow;
+export default SettingsView;

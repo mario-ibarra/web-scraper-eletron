@@ -1,0 +1,36 @@
+// .eslintrc.json
+{
+  "settings": {
+    "import/resolver": {
+      "alias": {
+        "map": [
+          [
+            "@",
+            "./src"
+          ],
+          [
+            "@core",
+            "./src/core"
+          ],
+          [
+            "@features",
+            "./src/features"
+          ],
+          [
+            "@shared",
+            "./src/shared"
+          ]
+        ],
+        "extensions": [
+          ".js",
+          ".jsx"
+        ]
+      }
+    }
+  },
+  "rules": {
+    "import/no-unresolved": "error",
+    "import/named": "error",
+    "import/default": "error"
+  }
+}

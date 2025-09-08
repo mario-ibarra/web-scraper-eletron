@@ -27,7 +27,7 @@ my-ai-app/
 │       │   └── ModelSelector.jsx
 │       │
 │       ├── common/
-│       │   ├── ChatHistoryWindow.jsx
+│       │   ├── ChatHistory.jsx
 │       │   └── PromptInput.jsx
 │       │
 │       ├── screens/
