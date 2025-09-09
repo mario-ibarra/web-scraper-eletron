@@ -1,38 +1,36 @@
+// src/App.jsx
 import React from 'react';
-
-import { useOllamaModels } from '@core/hooks/useOllamaModels';
-import { useAppState } from '@core/hooks/useAppState';
-import { AppProvider } from '@core/contexts/AppContext';
-import Sidebar from '@shared/components/layout/Sidebar';
+import { useAppContext } from '@core/contexts/AppContext';
+import AppLayout from '@shared/components/layout/AppLayout';
 
 import ChatWindow from '@features/chat/components/ChatWindow';
 import ChatHistory from '@shared/components/common/ChatHistory';
 import SettingsView from '@features/settings/SettingsView';
 
-
 function App() {
+  // ✅ Get state from context
+  const appState = useAppContext();
 
-  const { models, error, loading } = useOllamaModels();
-  const appState = useAppState(models);
-  
-  const handleNavigate = (view) => {
-    appState.setActiveView(view);   // or whatever your context uses
-  };
+  // ✅ Destructure only what you need. `fontSettings` is removed.
+  const { activeView, modelsLoading, modelsError } = appState;
+
   return (
-    <div className="flex h-screen bg-gray-900 text-white font-sans" style={{ fontFamily: appState.fontSettings.fontFamily, fontSize: `${appState.fontSettings.fontSize}px` }}>
-      <Sidebar {...appState} />
-      <main className="flex-1 bg-gray-900 text-white">
-        {loading && <div className="flex items-center justify-center h-full">Loading models...</div>}
-        {error && <div className="flex items-center justify-center h-full text-red-500">Error: {error}</div>}
-        {!loading && !error && (
-          <>
-            {appState.activeView === 'chat' && <ChatWindow {...appState} />}
-            { appState.activeView === 'history' && <ChatHistory {...appState} /> }
-            {appState.activeView === 'settings' && <SettingsView {...appState} />}
-         
-          </>
-        )}
-      </main>
+    // ✅ The `style` prop has been removed from this div.
+    // The `font-sans` class from Tailwind will now pick up the font from your global.css
+    <div className="flex flex-col h-screen bg-gray-900 text-white font-sans">
+      <AppLayout {...appState}>
+        <main className="flex-1 overflow-y-auto">
+          {modelsLoading && <div className="flex items-center justify-center h-full">Loading...</div>}
+          {modelsError && <div className="flex items-center justify-center h-full text-red-500">Error loading models.</div>}
+          {!modelsLoading && !modelsError && (
+            <>
+              {activeView === 'chat' && <ChatWindow />}
+              {activeView === 'history' && <ChatHistory {...appState} />}
+              {activeView === 'settings' && <SettingsView />}
+            </>
+          )}
+        </main>
+      </AppLayout>
     </div>
   );
 }

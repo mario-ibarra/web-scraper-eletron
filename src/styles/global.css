@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
-/* Base styles */
-body {
-  background-color: #1e1e1e;
-  color: white;
-  font-family: sans-serif;
-  text-align: center;
-  padding-top: 50px;
-  margin: 0;
-  overflow: hidden;
-  /* Prevent double scrollbars */
+
+@layer base {
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    background-color: #1e1e1e;
+    color: white;
+    text-align: center;
+    padding-top: 50px;
+    margin: 0;
+    overflow: hidden;
+  }
 }
 
 /* Scrollbar styles */

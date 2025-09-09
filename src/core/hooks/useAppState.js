@@ -1,176 +1,91 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+// src/core/hooks/useAppState.js
+import { useState, useEffect, useCallback } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 
-export const useAppState = (models) => {
+export function useAppState(models) {
   const [chats, setChats] = useState([]);
   const [activeChatId, setActiveChatId] = useState(null);
   const [activeView, setActiveView] = useState('chat');
-  const [fontSettings, setFontSettings] = useState({
-    fontSize: 14,
-    fontFamily: 'Inter, system-ui, sans-serif',
-  });
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedModel, setSelectedModel] = useState('');
 
-  const [tempChat, setTempChat] = useState(null);
-  const initializingRef = useRef(true);
-
-  // Load from localStorage on mount
+  // Set default model once models are loaded
   useEffect(() => {
-    try {
-      const savedChats = localStorage.getItem('chats');
-      if (savedChats) {
-        const parsed = JSON.parse(savedChats).map(chat => ({
-          ...chat,
-          createdAt: new Date(chat.createdAt),
-          updatedAt: new Date(chat.updatedAt),
-        }));
-        setChats(parsed);
-      }
-
-      const lastActiveId = localStorage.getItem('activeChatId');
-      if (lastActiveId && parsed?.some(c => c.id === lastActiveId)) {
-        setActiveChatId(lastActiveId);
-      }
-    } catch (e) {
-      console.error('[useAppState] Failed to load chats:', e);
+    if (models.length > 0 && !selectedModel) {
+      setSelectedModel(models[0]?.model || 'llama3.1');
     }
-  }, []);
+  }, [models, selectedModel]);
 
-  // Save to localStorage on change
-  useEffect(() => {
-    if (initializingRef.current) {
-      initializingRef.current = false;
-      return;
-    }
+  const activeChat = chats.find(chat => chat.id === activeChatId);
 
-    const handler = setTimeout(() => {
-      try {
-        const serializableChats = chats.map(chat => ({
-          ...chat,
-          createdAt: chat.createdAt.toISOString(),
-          updatedAt: chat.updatedAt.toISOString(),
-        }));
-        localStorage.setItem('chats', JSON.stringify(serializableChats));
-        if (chats.some(c => c.id === activeChatId)) {
-          localStorage.setItem('activeChatId', activeChatId);
-        } else {
-          localStorage.removeItem('activeChatId');
-        }
-      } catch (e) {
-        console.error('[useAppState] Failed to save chats:', e);
-      }
-    }, 500);
-
-    return () => clearTimeout(handler);
-  }, [chats, activeChatId]);
-
-  // Chat title generation
-  const handleRenameChat = useCallback((chatId, newTitle) => {
-    if (tempChat?.id === chatId) {
-      setTempChat(prev => ({
-        ...prev,
-        title: newTitle,
-        updatedAt: new Date(),
-      }));
-    } else {
-      setChats(prev =>
-        prev.map(chat =>
-          chat.id === chatId ? { ...chat, title: newTitle, updatedAt: new Date() } : chat
-        )
-      );
-    }
-  }, [tempChat]);
-
-  const generateChatTitle = useCallback((chat) => {
-    if (chat.title !== 'New Chat' || !chat.messages?.length) return;
-
-    const firstUserMessage = chat.messages.find(msg => msg.role === 'user');
-    if (!firstUserMessage) return;
-
-    const content = firstUserMessage.content.trim();
-    const words = content.split(/\s+/);
-    const title = words.length > 5 ? words.slice(0, 5).join(' ') + '...' : content;
-    handleRenameChat(chat.id, title || 'New Chat');
-  }, [handleRenameChat]);
-
-  // Chat management
   const handleNewChat = useCallback(() => {
     const newChat = {
       id: uuidv4(),
       title: 'New Chat',
       messages: [],
-      model: models?.[0]?.model || 'llama3.1',
       createdAt: new Date(),
-      updatedAt: new Date(),
     };
-    setTempChat(newChat);
+    setChats(prev => [newChat, ...prev]);
     setActiveChatId(newChat.id);
-    setActiveView('chat');
-  }, [models]);
-
-  const handleUpdateChat = useCallback((updatedChat) => {
-    const isPromotingTempChat = tempChat &&
-      updatedChat.id === tempChat.id &&
-      updatedChat.messages.length > 0 &&
-      !chats.find(c => c.id === updatedChat.id);
-
-    if (isPromotingTempChat) {
-      setChats(prev => [updatedChat, ...prev.filter(c => c.id !== updatedChat.id)]);
-      setTempChat(null);
-      if (updatedChat.title === 'New Chat') {
-        generateChatTitle(updatedChat);
-      }
-    } else if (tempChat?.id === updatedChat.id) {
-      setTempChat(updatedChat);
-      if (
-        updatedChat.messages.length === 1 &&
-        updatedChat.messages[0].role === 'user' &&
-        updatedChat.title === 'New Chat'
-      ) {
-        generateChatTitle(updatedChat);
-      }
-    } else {
-      setChats(prev =>
-        prev.map(chat =>
-          chat.id === updatedChat.id
-            ? { ...updatedChat, updatedAt: new Date() }
-            : chat
-        )
-      );
-    }
-  }, [tempChat, chats, generateChatTitle]);
-
-  const handleSelectChat = useCallback((chatId) => {
-    setActiveChatId(chatId);
-    setTempChat(null);
     setActiveView('chat');
   }, []);
 
-  const handleDeleteChat = useCallback((chatId) => {
-    setChats(prev => prev.filter(chat => chat.id !== chatId));
-    if (activeChatId === chatId) {
+  const handleSelectChat = useCallback((id) => {
+    setActiveChatId(id);
+    setActiveView('chat');
+  }, []);
+
+
+  const handleDeleteChat = useCallback((id) => {
+    setChats(prev => prev.filter(chat => chat.id !== id));
+    // If the deleted chat was the active one, clear the active chat
+    if (activeChatId === id) {
       setActiveChatId(null);
     }
   }, [activeChatId]);
 
-  const getActiveChat = useCallback(() => {
-    if (!activeChatId) return null;
-    if (tempChat?.id === activeChatId) return tempChat;
-    return chats.find(chat => chat.id === activeChatId) || null;
-  }, [activeChatId, tempChat, chats]);
+  const handleRenameChat = useCallback((id, newTitle) => {
+    setChats(prev => prev.map(chat =>
+      chat.id === id ? { ...chat, title: newTitle } : chat
+    ));
+  }, []);
 
-  const activeChat = getActiveChat();
+
+  const addMessageToActiveChat = useCallback((message) => {
+    setChats(prevChats => prevChats.map(chat =>
+      chat.id === activeChatId
+        ? { ...chat, messages: [...chat.messages, message] }
+        : chat
+    ));
+  }, [activeChatId]);
+
+  const appendContentToLastMessage = useCallback((contentChunk) => {
+    setChats(prevChats => prevChats.map(chat => {
+      if (chat.id === activeChatId) {
+        const lastMessage = chat.messages[chat.messages.length - 1];
+        if (lastMessage && lastMessage.role === 'assistant') {
+          const updatedMessage = { ...lastMessage, content: lastMessage.content + contentChunk };
+          return { ...chat, messages: [...chat.messages.slice(0, -1), updatedMessage] };
+        }
+      }
+      return chat;
+    }));
+  }, [activeChatId]);
+
 
   return {
     chats,
     activeChat,
+    activeChatId,
     activeView,
-    fontSettings,
-    handleNewChat,
-    handleUpdateChat,
-    handleSelectChat,
-    handleDeleteChat,
-    handleRenameChat,
+    isLoading,
+    selectedModel,
+    setSelectedModel,
+    setIsLoading,
     setActiveView,
-    setFontSettings,
+    handleNewChat,
+    handleSelectChat,
+    addMessageToActiveChat,
+    appendContentToLastMessage,
   };
-};
+}

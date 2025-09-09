@@ -1,73 +1,57 @@
-import React, { createContext, useContext, useState } from 'react';
+// src/core/contexts/AppContext.jsx
+import React, { createContext, useContext } from 'react';
 import { useAppState } from '../hooks/useAppState';
 import { useOllamaModels } from '../hooks/useOllamaModels';
 
 const AppContext = createContext();
-
 export const useAppContext = () => useContext(AppContext);
 
 export const AppProvider = ({ children }) => {
   const { models, error: modelsError, loading: modelsLoading } = useOllamaModels();
   const appState = useAppState(models);
 
-  // Add model selection state
-  const [selectedModel, setSelectedModel] = useState(models?.[0]?.model || 'llama3.1');
+  const handleSendMessage = (message) => {
+    if (!appState.activeChat || appState.isLoading || !message.trim()) return;
 
-  // Simulate loading state for message sending
-  const [isLoading, setIsLoading] = useState(false);
+    appState.setIsLoading(true);
 
-  // Basic message sending logic
-  const handleSendMessage = async (message) => {
-    if (!appState.activeChat) return;
-    setIsLoading(true);
+    const userMessage = { role: 'user', content: message.trim() };
+    appState.addMessageToActiveChat(userMessage);
 
-    const newMessage = {
-      role: 'user',
-      content: message,
-      timestamp: new Date(),
-    };
+    const assistantMessage = { role: 'assistant', content: '' };
+    appState.addMessageToActiveChat(assistantMessage);
 
-    const updatedChat = {
-      ...appState.activeChat,
-      messages: [...appState.activeChat.messages, newMessage],
-      updatedAt: new Date(),
-    };
+    const messagesForApi = [...appState.activeChat.messages, userMessage].map(({ role, content }) => ({ role, content }));
 
-    appState.handleUpdateChat(updatedChat);
+    window.electronAPI.onStreamChunk((data) => appState.appendContentToLastMessage(data.content));
+    window.electronAPI.onStreamEnd(() => {
+      appState.setIsLoading(false);
+      window.electronAPI.removeStreamListeners();
+    });
+    window.electronAPI.onStreamError((error) => {
+      appState.appendContentToLastMessage(`\n\n**Error:** ${error.error}`);
+      appState.setIsLoading(false);
+      window.electronAPI.removeStreamListeners();
+    });
 
-    // Simulate response delay
-    setTimeout(() => {
-      const botReply = {
-        role: 'assistant',
-        content: `Echo: ${message}`,
-        timestamp: new Date(),
-      };
-
-      const finalChat = {
-        ...updatedChat,
-        messages: [...updatedChat.messages, botReply],
-        updatedAt: new Date(),
-      };
-
-      appState.handleUpdateChat(finalChat);
-      setIsLoading(false);
-    }, 1000);
+    window.electronAPI.streamChat({
+      model: appState.selectedModel,
+      messages: messagesForApi,
+    });
   };
 
-  return (
-    <AppContext.Provider
-      value={{
-        ...appState,
-        models,
-        modelsError,
-        modelsLoading,
-        selectedModel,
-        setSelectedModel,
-        isLoading,
-        handleSendMessage,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
-  );
+  const value = {
+    ...appState,
+    models,
+    modelsError,
+    modelsLoading,
+    handleSendMessage,
+    // Map state functions to the prop names your components expect
+    onNewChat: appState.handleNewChat,
+    onSelectChat: appState.handleSelectChat,
+    onNavigate: appState.setActiveView,
+    onOpenSettings: () => appState.setActiveView('settings'),
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };

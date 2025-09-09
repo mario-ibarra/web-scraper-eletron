@@ -1,7 +1,7 @@
 // src/components/common/ModelSelector.jsx
 
 import React from 'react';
-import { ChevronDownIcon } from '@heroicons/react/24/solid'; // A popular icon library for React
+import { ChevronDownIcon } from '@heroicons/react/24/solid';
 
 /**
  * A dropdown component for selecting an AI model.
@@ -10,18 +10,19 @@ import { ChevronDownIcon } from '@heroicons/react/24/solid'; // A popular icon l
  * @param {string} props.selectedModel - The full name/tag of the currently selected model.
  * @param {function(string): void} props.onModelChange - Callback function when a new model is selected.
  * @param {Array<object>} props.models - The array of available model objects from the Ollama API.
+ * @param {string|null} [props.error=null] - Optional error message to display if models fail to load.
  * @param {boolean} [props.disabled=false] - Optional flag to disable the selector.
  */
-function ModelSelector({ selectedModel, onModelChange, models, disabled = false }) {
+function ModelSelector({ selectedModel, onModelChange, models, error = null, disabled = false }) {
   // Handle the case where models are not loaded yet or there's an error.
-  if (!models || models.length === 0) {
+  if (!Array.isArray(models) || models.length === 0) {
     return (
       <div className="relative w-48">
         <select
           className="w-full appearance-none cursor-not-allowed rounded-md border border-gray-600 bg-gray-700 py-1.5 pl-3 pr-8 text-sm text-gray-400 focus:outline-none"
           disabled
         >
-          <option>No models found</option>
+          <option>{error || 'No models found'}</option>
         </select>
         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
           <ChevronDownIcon className="h-4 w-4" />
@@ -45,8 +46,6 @@ function ModelSelector({ selectedModel, onModelChange, models, disabled = false 
         aria-label="Select AI Model"
       >
         {models.map((modelInfo) => (
-          // Based on your `useOllamaModels` hook and App.jsx, each item in `models`
-          // is an object with a `model` property containing the string name.
           <option key={modelInfo.model} value={modelInfo.model}>
             {modelInfo.model}
           </option>

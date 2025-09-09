@@ -1,85 +1,56 @@
-from flask import Flask, jsonify, request, Response, stream_with_context
-from flask_cors import CORS
-from ollama_agent import OllamaAgent
+print("\n\n--- RUNNING THE FINAL, ROBUST VERSION OF main.py ---\n\n")
+from flask import Flask, jsonify
 import ollama
 import traceback
-import base64
-import io
-
 
 app = Flask(__name__)
 
-CORS(app, origins="*", methods=["GET", "POST", "OPTIONS"], headers="*")
-
-agent = OllamaAgent()
-
-
-
-@app.route('/models', methods=['GET'])
+@app.route('/api/models', methods=['GET'])
 def get_models():
+    print("[FLASK] Request received at /api/models")
     try:
-        response_data = ollama.list()
-        models_list = [
-            {"name": model.get('name'), "model": model.get('model'), "modified_at": model.get('modified_at'), "size": model.get('size'), "digest": model.get('digest')}
-            for model in response_data['models']
-        ]
-        return jsonify({"models": models_list})
-    except Exception as e:
-        print(f"[ERROR] /models endpoint failed: {e}")
-        return jsonify({"error": "Failed to fetch Ollama models.", "details": str(e)}), 500
-
-@app.route('/chat', methods=['POST'])
-def chat_stream():
-    data = request.get_json()
-    model = data.get('model')
-    messages = data.get('messages')
-    if not model or not messages: return jsonify({"error": "Missing model or messages"}), 400
-
-    def generate():
-        try:
-            stream = agent.stream_chat(model_name=model, messages=messages)
-            for chunk in stream:
-                yield chunk
-        except Exception as e:
-            print(f"[ERROR] /chat streaming failed: {e}")
-            yield f"STREAM_ERROR: {str(e)}"
-
-    return Response(stream_with_context(generate()), mimetype='text/plain')
-
-@app.route('/vision-chat', methods=['POST'])
-def vision_chat_stream():
-    """Endpoint for vision model chat with image support"""
-    try:
-        data = request.get_json()
-        model = data.get('model')
-        messages = data.get('messages')
+        response_object = ollama.list()
         
-        if not model or not messages:
-            return jsonify({"error": "Missing model or messages"}), 400
-
-        def generate():
-            try:
-                # Stream the response from Ollama
-                stream = ollama.chat(
-                    model=model,
-                    messages=messages,
-                    stream=True
-                )
-                
-                for chunk in stream:
-                    if 'message' in chunk and 'content' in chunk['message']:
-                        yield chunk['message']['content']
-                        
-            except Exception as e:
-                print(f"[ERROR] Vision chat streaming failed: {e}")
-                yield f"Error: {str(e)}"
-
-        return Response(stream_with_context(generate()), mimetype='text/plain')
+        clean_models_list = []
         
+        for model_obj in response_object['models']:
+            # Step 1: Safely build the nested details dictionary first.
+            # getattr(object, 'attribute', default_value) prevents crashing.
+            details_obj = model_obj.details
+            details_dict = {}
+            if details_obj:
+                details_dict = {
+                    'parent_model': getattr(details_obj, 'parent_model', ''),
+                    'format': getattr(details_obj, 'format', ''),
+                    'family': getattr(details_obj, 'family', ''),
+                    'families': getattr(details_obj, 'families', []),
+                    'parameter_size': getattr(details_obj, 'parameter_size', ''),
+                    'quantization_level': getattr(details_obj, 'quantization_level', '')
+                }
+
+            # Step 2: Now build the main model dictionary.
+            clean_dict = {
+                'name': getattr(model_obj, 'model', ''), # Safely get the model name
+                'model': getattr(model_obj, 'model', ''),
+                'modified_at': getattr(model_obj, 'modified_at', None).isoformat() if getattr(model_obj, 'modified_at', None) else '',
+                'size': getattr(model_obj, 'size', 0),
+                'digest': getattr(model_obj, 'digest', ''),
+                'details': details_dict
+            }
+            clean_models_list.append(clean_dict)
+        
+        final_response = {'models': clean_models_list}
+
+        print(f"[FLASK] Success! Robustly serialized {len(final_response['models'])} models.")
+        
+        return jsonify(final_response)
+
     except Exception as e:
-        print(f"[ERROR] /vision-chat endpoint failed: {e}")
+        print("\n\n--- [FLASK ERROR] ---")
         traceback.print_exc()
-        return jsonify({"error": "Failed to process vision chat"}), 500
+        print("---------------------\n\n")
+        return jsonify({"error": f"An unexpected error occurred: {e}"}), 500
 
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=5000, debug=True)
+    print("PYTHON_SERVER_READY") 
+    app.run(host='127.0.0.1', port=5000)

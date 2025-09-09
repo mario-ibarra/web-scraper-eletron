@@ -1,43 +1,54 @@
-import React, { useEffect, useRef } from 'react';
-import ReactMarkdown from 'react-markdown'; // <-- Import
-import remarkGfm from 'remark-gfm';        // <-- Import
-import CodeBlock from '../common/CodeBlock';         // <-- Import our custom component
+// src/shared/components/common/MessageList.jsx
 
-const MessageList = ({ messages, isThinking }) => {
-  const messagesEndRef = useRef(null);
+import React from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { UserIcon, SparklesIcon } from '@heroicons/react/24/solid';
+import CodeBlock from '@shared/components/common/CodeBlock'; // Make sure this path is correct
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+const Message = ({ role, content }) => {
+  const isUser = role === 'user';
 
   return (
-    <div className="flex-grow p-4 overflow-y-auto">
-      <div className="flex flex-col space-y-4">
-        {messages.map((msg, index) => (
-          <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div
-              className={`max-w-xl lg:max-w-3xl px-4 py-2 rounded-lg shadow-md text-left ${msg.type === 'user' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-200'
-                }`}
-            >
-              {/* --- REPLACE THE OLD DIV WITH THIS --- */}
-              <div className="prose prose-invert prose-sm max-w-none"> {/* Prose classes for nice styling */}
-                <ReactMarkdown
-                  remarkPlugins={[remarkGfm]}
-                  components={{
-                    code: CodeBlock, // Tell ReactMarkdown to use our component for ```code``` blocks
-                  }}
-                >
-                  {msg.content}
-                </ReactMarkdown>
-              </div>
-              {/* {msg.type === 'assistant' && isThinking && index === messages.length - 1 && (
-                <span className="animate-pulse"> ▍</span>
-              )} */}
-            </div>
-          </div>
-        ))}
-        <div ref={messagesEndRef} />
+    <div className={`flex items-start gap-4 ${isUser ? 'flex-row-reverse' : ''}`}>
+      <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${isUser ? 'bg-blue-600' : 'bg-gray-600'}`}>
+        {isUser ? (
+          <UserIcon className="h-5 w-5 text-white" />
+        ) : (
+          <SparklesIcon className="h-5 w-5 text-white" />
+        )}
       </div>
+      <div className={`p-4 rounded-lg max-w-2xl ${isUser ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-200'}`}>
+        <div className="prose prose-invert prose-sm max-w-none">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              code: CodeBlock, // Use your custom component for code blocks
+            }}
+          >
+            {content}
+          </ReactMarkdown>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+const MessageList = ({ messages = [] }) => {
+  if (!messages || messages.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-full text-gray-500">
+        <p>Start the conversation by typing a message below.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col space-y-6">
+      {messages.map((msg, index) => (
+        <Message key={index} role={msg.role} content={msg.content} />
+      ))}
     </div>
   );
 };

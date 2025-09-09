@@ -1,87 +1,18 @@
-// src/components/common/ChatHistory.jsx
-import React, { useState, useMemo } from 'react'; // Import useMemo
-import ChatWindow from '@features/chat/components/ChatWindow';
-import { FolderIcon } from '@heroicons/react/24/outline';
+// src/shared/components/common/ChatHistory.jsx
 
-// ... (Your helper functions like formatChatAsText, saveFile, etc. remain unchanged) ...
-// Helper: Format chat as plain text
-const formatChatAsText = (chat) => {
-  return chat.messages
-    .map(msg => {
-      const sender = msg.role === 'user' ? '👤 You' : '🤖 AI';
-      return `${sender}:\n${msg.content}\n`;
-    })
-    .join('\n');
-};
+import React, { useState, useMemo } from 'react';
+import { useAppContext } from '@core/contexts/AppContext'; // ✅ Import the context hook
+import { FolderIcon, TrashIcon, PencilIcon, CheckIcon } from '@heroicons/react/24/outline';
 
-// Helper: Format as Markdown
-const formatChatAsMarkdown = (chat) => {
-  return chat.messages
-    .map(msg => {
-      const sender = msg.role === 'user' ? '**You**' : '**AI**';
-      return `${sender}:\n\n${msg.content}\n`;
-    })
-    .join('\n---\n');
-};
+export default function ChatHistory() {
+  // ✅ Get everything you need from the context
+  const { chats, onSelectChat, handleDeleteChat, handleRenameChat } = useAppContext();
 
-// Electron-friendly file save (via preload or IPC)
-const saveFile = (content, filename) => {
-  if (window.electronAPI?.showSaveDialog) {
-    window.electronAPI.showSaveDialog({
-      title: 'Save Chat',
-      defaultPath: filename,
-      filters: [
-        { name: 'Text Files', extensions: ['txt'] },
-        { name: 'Markdown', extensions: ['md'] }
-      ]
-    }).then(result => {
-      if (!result.canceled && result.filePath) {
-        window.electronAPI.writeFile(result.filePath, content);
-      }
-    });
-  } else {
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-};
-
-// Copy to clipboard
-const copyToClipboard = (text) => {
-  navigator.clipboard.writeText(text).then(() => {
-    alert('Copied to clipboard!');
-  }).catch(err => {
-    console.error('Failed to copy: ', err);
-    alert('Failed to copy');
-  });
-};
-
-
-export default function ChatHistory
-({
-  chats,
-  onDeleteChat,
-  onRenameChat,
-  onUpdateChat,
-  allModels,
-  fontSettings,
-  onSelectChat,
-}) {
   const [editingId, setEditingId] = useState(null);
   const [titleDraft, setTitleDraft] = useState('');
-  const [selectedChatId, setSelectedChatId] = useState(null);
 
-  // --- THE FIX IS HERE: Sort chats by most recently updated ---
   const sortedChats = useMemo(() => {
-    return [...chats].sort((a, b) => {
-      const dateA = new Date(a.updatedAt || a.createdAt);
-      const dateB = new Date(b.updatedAt || b.createdAt);
-      return dateB - dateA; // Sort descending (newest first)
-    });
+    return [...(chats || [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   }, [chats]);
 
   const startEditing = (chat) => {
@@ -90,108 +21,62 @@ export default function ChatHistory
   };
 
   const saveTitle = (id) => {
-    if (titleDraft.trim()) {
-      onRenameChat(id, titleDraft.trim());
+    if (titleDraft.trim() && handleRenameChat) {
+      handleRenameChat(id, titleDraft.trim());
     }
     setEditingId(null);
   };
 
-  const handleOpenChat = (id) => {
-    setSelectedChatId(id);
-    onSelectChat(id);
-  };
-
-  const selectedChat = chats.find(c => c.id === selectedChatId);
-
-  const handleExport = (format) => {
-    if (!selectedChat) return;
-    const content = format === 'md' ? formatChatAsMarkdown(selectedChat) : formatChatAsText(selectedChat);
-    const ext = format === 'md' ? 'md' : 'txt';
-    const filename = `${selectedChat.title?.replace(/[^a-z0-9]/gi, '-').toLowerCase() || 'chat'}-${Date.now()}.${ext}`;
-    saveFile(content, filename);
-  };
-
-  const handleCopyChat = () => {
-    if (!selectedChat) return;
-    const text = formatChatAsText(selectedChat);
-    copyToClipboard(text);
+  // We need to add handleDeleteChat and handleRenameChat to the context
+  const onDelete = (e, id) => {
+    e.stopPropagation(); // Prevent the 'Open' action from firing
+    if (window.confirm('Are you sure you want to delete this chat?')) {
+      handleDeleteChat(id);
+    }
   };
 
   return (
     <div className="flex flex-col h-full w-full p-4 bg-gray-900 text-white overflow-y-auto">
-      <h2 className="text-lg font-bold mb-4">Chat History</h2>
+      <h2 className="text-2xl font-bold mb-6">Chat History</h2>
 
-      <table className="w-full text-left table-auto border-collapse">
-        <thead>
-          <tr className="border-b border-gray-700">
-            <th className="p-2">Title</th>
-            <th className="p-2">Last Updated</th>
-            <th className="p-2">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sortedChats.length === 0 ? (
-            <tr>
-              <td colSpan="3" className="p-4 text-center text-gray-500">
-                No chats yet. Start a new conversation!
-              </td>
-            </tr>
-          ) : (
-            sortedChats.map(chat => (
-              <tr key={chat.id} className="border-b border-gray-700 hover:bg-gray-700">
-                <td className="p-2 truncate" title={chat.title}>
-                  <div className="flex items-center space-x-2">
-                    <FolderIcon className="h-5 w-5 text-blue-400" />
-                    {editingId === chat.id ? (
-                      <input
-                        value={titleDraft}
-                        onChange={(e) => setTitleDraft(e.target.value)}
-                        onBlur={() => saveTitle(chat.id)}
-                        onKeyDown={(e) => e.key === 'Enter' && saveTitle(chat.id)}
-                        className="bg-gray-700 text-white p-1 rounded w-full text-sm"
-                        autoFocus
-                      />
-                    ) : (
-                      <span
-                        className="cursor-pointer"
-                        onDoubleClick={() => startEditing(chat)}
-                      >
-                        {chat.title || 'New Chat'}
-                      </span>
-                    )}
-                  </div>
-                </td>
-                <td className="p-2">
-                  {new Date(chat.updatedAt || chat.createdAt).toLocaleString()}
-                </td>
-                <td className="p-2 space-x-2">
-                  <button
-                    onClick={() => handleOpenChat(chat.id)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-sm"
-                  >
-                    Open
-                  </button>
-                  <button
-                    onClick={() => onDeleteChat(chat.id)}
-                    className="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-sm"
-                  >
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-
-      {/* Inline Chat Display remains the same */}
-      {selectedChat && (
-        <div className="mt-6 border-t border-gray-700 pt-4">
-          {/* ... this section is fine ... */}
-          <h3 className="text-md font-medium">Preview: {selectedChat.title}</h3>
-          {/* ... */}
-        </div>
-      )}
+      <div className="space-y-2">
+        {sortedChats.length === 0 ? (
+          <div className="p-4 text-center text-gray-500">No chats yet.</div>
+        ) : (
+          sortedChats.map(chat => (
+            <div
+              key={chat.id}
+              onClick={() => onSelectChat(chat.id)}
+              className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-800 cursor-pointer transition-colors"
+            >
+              <div className="flex items-center gap-3 truncate">
+                <FolderIcon className="h-5 w-5 text-blue-400 flex-shrink-0" />
+                {editingId === chat.id ? (
+                  <input
+                    value={titleDraft}
+                    onChange={(e) => setTitleDraft(e.target.value)}
+                    onBlur={() => saveTitle(chat.id)}
+                    onKeyDown={(e) => e.key === 'Enter' && saveTitle(chat.id)}
+                    className="bg-gray-700 text-white p-1 rounded w-full text-sm"
+                    autoFocus
+                    onClick={e => e.stopPropagation()} // Prevent row click
+                  />
+                ) : (
+                  <span className="truncate" title={chat.title}>{chat.title || 'New Chat'}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                {editingId === chat.id ? (
+                  <button onClick={(e) => { e.stopPropagation(); saveTitle(chat.id); }} className="p-1 text-gray-400 hover:text-white"><CheckIcon className="h-5 w-5" /></button>
+                ) : (
+                  <button onClick={(e) => { e.stopPropagation(); startEditing(chat); }} className="p-1 text-gray-400 hover:text-white"><PencilIcon className="h-5 w-5" /></button>
+                )}
+                <button onClick={(e) => onDelete(e, chat.id)} className="p-1 text-gray-400 hover:text-red-500"><TrashIcon className="h-5 w-5" /></button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 }

@@ -1,99 +1,64 @@
 // src/shared/components/common/ChatInput.jsx
 import React, { useState, useRef, useEffect } from 'react';
-import { PaperAirplaneIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 
-const ChatInput = ({
-  onSendMessage,
-  isLoading = false,
-  placeholder = "Type your message...",
-  disabled = false,
-  onFileSelect,
-  className = ""
-}) => {
-  const [message, setMessage] = useState('');
-  const [isFocused, setIsFocused] = useState(false);
+// This is the clean, simplified version that matches our context.
+const ChatInput = ({ onSend, disabled = false }) => {
+  // ✅ We will consistently use `prompt` as the state for the text input.
+  const [prompt, setPrompt] = useState('');
   const textareaRef = useRef(null);
 
-  // Auto-resize textarea
+  // ✅ This effect now correctly depends on `prompt`.
   useEffect(() => {
     if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = 'auto'; // Reset height
+      // Set new height, capped at 200px
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
     }
-  }, [message]);
+  }, [prompt]);
 
+  // ✅ This is the single, correct submit handler.
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (message.trim() && !isLoading && !disabled) {
-      onSendMessage(message.trim());
-      setMessage('');
+    if (prompt.trim() && !disabled) {
+      // It calls the `onSend` prop, which connects to `handleSendMessage` in the context.
+      onSend(prompt.trim());
+      setPrompt(''); // Clear the input after sending
     }
   };
 
+  // ✅ This correctly calls our new `handleSubmit` function.
   const handleKeyDown = (e) => {
+    // Send on Enter, but allow new lines with Shift+Enter
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e);
     }
   };
 
-  const handleFileSelect = (e) => {
-    if (onFileSelect && e.target.files.length > 0) {
-      onFileSelect(e.target.files[0]);
-    }
-  };
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      className={`flex flex-col gap-2 p-4 bg-gray-800 rounded-lg border ${isFocused ? 'border-blue-500' : 'border-gray-700'} ${className}`}
-    >
-      <div className="flex items-end gap-2">
-        <textarea
-          ref={textareaRef}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          placeholder={placeholder}
-          disabled={isLoading || disabled}
-          className="flex-1 bg-gray-700 text-white p-3 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 max-h-50"
-          rows={1}
-        />
-
-        <div className="flex flex-col gap-2">
-          {onFileSelect && (
-            <label className="cursor-pointer bg-gray-600 hover:bg-gray-500 text-white p-2 rounded-lg transition-colors">
-              <PlusIcon className="h-5 w-5" />
-              <input
-                type="file"
-                onChange={handleFileSelect}
-                className="hidden"
-                accept="image/*,application/pdf,.txt"
-              />
-            </label>
-          )}
-
-          <button
-            type="submit"
-            disabled={!message.trim() || isLoading || disabled}
-            className={`bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition-colors ${(!message.trim() || isLoading || disabled) ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
-          >
-            <PaperAirplaneIcon className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-
-      {isLoading && (
-        <div className="flex items-center gap-2 text-sm text-gray-400">
-          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
-          <span>AI is thinking...</span>
-        </div>
-      )}
+    <form onSubmit={handleSubmit} className="flex items-end gap-3 p-2 bg-gray-800 rounded-lg border border-gray-700">
+      <textarea
+        ref={textareaRef}
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder="Type your message..."
+        disabled={disabled}
+        className="flex-1 bg-transparent text-white p-2 rounded-lg resize-none focus:outline-none placeholder-gray-500"
+        rows={1}
+      />
+      <button
+        type="submit"
+        disabled={!prompt.trim() || disabled}
+        className="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        aria-label="Send message"
+      >
+        <PaperAirplaneIcon className="h-5 w-5" />
+      </button>
     </form>
   );
 };
 
 export default ChatInput;
+
