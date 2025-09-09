@@ -3,7 +3,6 @@ import { useAppContext } from '@core/contexts/AppContext';
 
 // Import your main components
 import Sidebar from './Sidebar';
-import ChatView from '@features/chat/components/ChatView';
 import ChatWindow from '@features/chat/components/ChatWindow';
 import ChatHistory from '@shared/components/common/ChatHistory';
 import DocumentView from '@features/documents/DocumentView';

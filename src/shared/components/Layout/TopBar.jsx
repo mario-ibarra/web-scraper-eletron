@@ -1,5 +1,6 @@
 import React from 'react';
 import { CogIcon } from '@heroicons/react/24/outline';
+import ModelSelector from '@shared/components/common/ModelSelector'
 // You would also import your ModelSelector here
 // import ModelSelector from '@shared/components/common/ModelSelector';
 
@@ -14,7 +15,9 @@ const TopBar = ({ onOpenSettings }) => {
       {/* Right side for controls */}
       <div className="flex items-center gap-4">
         {/* <ModelSelector /> */}
-        <div className="px-4 py-1 text-sm bg-gray-700 rounded">Model Selector Placeholder</div>
+        <div className="px-4 py-1 text-sm bg-gray-700 rounded">
+          <ModelSelector />
+        </div>
 
         <button
           onClick={onOpenSettings}

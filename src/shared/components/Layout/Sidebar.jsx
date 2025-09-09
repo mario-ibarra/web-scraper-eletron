@@ -32,7 +32,7 @@ const Sidebar = ({
       <div className="border-b border-gray-700 mb-3"></div>
 
       {/* Active Chat Section */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-shrink-0">
         <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 mb-2">
           Current Conversation
         </h3>
