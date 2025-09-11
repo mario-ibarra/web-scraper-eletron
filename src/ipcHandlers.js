@@ -88,7 +88,18 @@ function registerIpcHandlers(ipcMain, dialog) {
 
     req.write(postData);
     req.end();
+ 
   });
+
+  // ✅ New handler for stopping the stream
+  ipcMain.on('ollama-stream-stop', () => {
+    if (currentRequest) {
+      console.log('[IPC] Aborting Ollama stream request...');
+      currentRequest.destroy(); // Forcefully end the request
+      currentRequest = null;
+    }
+  });
+
 
   // --- File System and Dialog Handlers ---
 

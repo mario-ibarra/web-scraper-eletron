@@ -2,30 +2,36 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 
-// This is the clean, simplified version that matches our context.
-const ChatInput = ({ onSend, disabled = false }) => {
-  // ✅ We will consistently use `prompt` as the state for the text input.
+
+const ChatInput = ({ onSubmit, disabled = false }) => {
+ 
   const [prompt, setPrompt] = useState('');
   const textareaRef = useRef(null);
 
-  // ✅ This effect now correctly depends on `prompt`.
+ 
   useEffect(() => {
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto'; // Reset height
-      // Set new height, capped at 200px
+     
       textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
     }
   }, [prompt]);
+
+  useEffect(() => {
+    if (typeof onSubmit !== 'function') {
+      console.error('ChatInput: onSubmit is not a function');
+    }
+  }, [onSubmit]);
 
   // ✅ This is the single, correct submit handler.
   const handleSubmit = (e) => {
     e.preventDefault();
     if (prompt.trim() && !disabled) {
-      // It calls the `onSend` prop, which connects to `handleSendMessage` in the context.
-      onSend(prompt.trim());
-      setPrompt(''); // Clear the input after sending
+      onSubmit(prompt.trim()); // ✅ Corrected from `onSend`
+      setPrompt('');
     }
   };
+
 
   // ✅ This correctly calls our new `handleSubmit` function.
   const handleKeyDown = (e) => {

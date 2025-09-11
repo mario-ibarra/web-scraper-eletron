@@ -1,6 +1,6 @@
 // src/components/sidebar/Sidebar.jsx
-
 import React from 'react';
+import ChatHistoryWindow from '@shared/components/common/ChatHistoryWindow';
 import {
   PencilSquareIcon,
   ChatBubbleLeftRightIcon,
@@ -12,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const Sidebar = ({
+  chats,
   onNewChat,
   onNavigate,
   onOpenSettings,
@@ -95,6 +96,7 @@ const Sidebar = ({
           onClick={onOpenSettings}
           className="w-full text-left p-2 rounded-md hover:bg-gray-700 text-sm flex items-center gap-2 mt-2"
         >
+          <div className="border-b border-gray-700 mb-3"></div>
           <CogIcon className="h-5 w-5" />
           Settings
         </button>

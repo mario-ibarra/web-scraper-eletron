@@ -21,4 +21,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // File and Dialog APIs
   showSaveDialog: (options) => ipcRenderer.invoke('dialog:save', options),
   writeFile: (filePath, content) => ipcRenderer.invoke('file:write', filePath, content),
+  stopStream: () => ipcRenderer.send('ollama-stream-stop'),
 });
