@@ -104,14 +104,13 @@ export const AppProvider = ({ children }) => {
   };
 
   const handleDeleteChat = (id) => {
-    if (window.confirm('Are you sure you want to delete this chat?')) {
-      setChats(prevChats => prevChats.filter(chat => chat.id !== id));
-      if (currentChatId === id) {
-        setCurrentChatId(null);
-      }
-      toast.success('Chat deleted');
+    setChats(prevChats => prevChats.filter(chat => chat.id !== id));
+    if (currentChatId === id) {
+      setCurrentChatId(null);
     }
+    toast.success('Chat deleted');
   };
+
 
  
 
