@@ -1,47 +1,45 @@
-
 const { default: axios } = require('axios');
-
-
-const http = require('http');
+const http = require('http'); // Required for streaming and stopping
 const fs = require('fs');
 
 const FLASK_BASE_URL = 'http://127.0.0.1:5000';
 
 /**
  * Registers all IPC event handlers for the application.
- * This keeps main.js clean and focused on window and process management.
  * @param {import('electron').IpcMain} ipcMain
  * @param {import('electron').Dialog} dialog
  */
 function registerIpcHandlers(ipcMain, dialog) {
   console.log('[IPC] Registering all application IPC handlers...');
 
+  // This variable holds the active streaming request.
+  // It's declared here so both the 'start' and 'stop' handlers can access it.
+  let currentRequest = null;
+
   // --- Ollama / AI Handlers ---
 
-  /**
-   * Fetches the list of available Ollama models from the Python backend.
-   * This uses the modern async/await pattern for clean, readable code.
-   */
+  // Use AXIOS for simple, one-off requests like getting the model list.
   ipcMain.handle('get-models', async () => {
     console.log('[IPC] Handling "get-models" request...');
     try {
-      // ✅ FIX: The endpoint is now the correct and consistent /api/models
       const response = await axios.get(`${FLASK_BASE_URL}/api/models`);
       console.log(`[IPC] Successfully fetched ${response.data.models.length} models.`);
-      return response.data; // axios automatically parses JSON
+      return response.data;
     } catch (error) {
       console.error('[IPC] Error in "get-models":', error.message);
-      // Return a structured error object that the React hook can easily check.
-      return { error: `Failed to fetch models from the backend. Is the Python server and Ollama running?` };
+      return { error: `Failed to fetch models from the backend.` };
     }
   });
 
-  /**
-   * Initiates a streaming chat request to the Python backend.
-   * This uses ipcMain.on because it's a long-running process with multiple replies.
-   */
+  // Use native HTTP for streaming, which is essential for the stop functionality.
   ipcMain.on('ollama-stream', (event, { model, messages }) => {
     console.log(`[IPC] Handling "ollama-stream" for model: ${model}`);
+
+    // If a stream is already running, destroy it before starting a new one.
+    if (currentRequest) {
+      console.warn('[IPC] A stream was already in progress. Aborting it to start a new one.');
+      currentRequest.destroy();
+    }
 
     const postData = JSON.stringify({ model, messages, stream: true });
 
@@ -56,17 +54,15 @@ function registerIpcHandlers(ipcMain, dialog) {
       },
     };
 
-    const req = http.request(options, (res) => {
+    // Assign the new request to our shared variable. This is the key step.
+    currentRequest = http.request(options, (res) => {
       res.on('data', (chunk) => {
-        // ✅ FIX: The Python backend now sends newline-separated JSON objects.
-        // We must parse each line individually before forwarding to the renderer.
         const chunkStr = chunk.toString();
         const jsonLines = chunkStr.split('\n').filter(line => line.trim() !== '');
 
         for (const line of jsonLines) {
           try {
             const parsed = JSON.parse(line);
-            // The renderer will receive an object like { content: "..." } or { error: "..." }
             event.sender.send('ollama-stream-chunk', parsed);
           } catch (e) {
             console.error('[IPC] Error parsing JSON stream chunk:', e, 'Chunk was:', line);
@@ -75,27 +71,30 @@ function registerIpcHandlers(ipcMain, dialog) {
       });
 
       res.on('end', () => {
-        console.log('[IPC] Ollama stream ended.');
+        console.log('[IPC] Ollama stream ended successfully.');
         event.sender.send('ollama-stream-end');
+        currentRequest = null; // Clean up the reference.
       });
     });
 
-    req.on('error', (e) => {
+    // Handle network errors for the request itself.
+    currentRequest.on('error', (e) => {
       console.error(`[IPC] HTTP Request Error for ollama-stream: ${e.message}`);
       event.sender.send('ollama-stream-error', { error: e.message });
+      currentRequest = null; // Clean up the reference on error.
     });
 
-    req.write(postData);
-    req.end();
- 
+    // Write the data and start the request.
+    currentRequest.write(postData);
+    currentRequest.end();
   });
 
-  // ✅ New handler for stopping the stream
+  // This handler is triggered by the stop button in the UI.
   ipcMain.on('ollama-stream-stop', () => {
     if (currentRequest) {
-      console.log('[IPC] Aborting Ollama stream request...');
-      currentRequest.destroy(); // Forcefully end the request
-      currentRequest = null;
+      console.log('[IPC] Received stop signal. Aborting Ollama stream request...');
+      currentRequest.destroy(); // Forcefully end the request.
+      currentRequest = null;    // Clean up the reference.
     }
   });
 
