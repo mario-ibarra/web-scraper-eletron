@@ -1,30 +1,41 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import clsx from 'clsx'; // A tiny utility for constructing className strings conditionally
 import CodeBlock from '@shared/components/common/CodeBlock';
 
 const ChatMessage = ({ role, content }) => {
   const isUser = role === 'user';
 
+  // ✅ Using clsx makes conditional classes much cleaner to read
+  const containerClasses = clsx('flex items-start gap-3', {
+    'justify-end': isUser,
+    'justify-start': !isUser,
+  });
+
+  const avatarClasses = clsx(
+    'flex-shrink-0 p-6 h-8 w-8 rounded-full flex items-center justify-center text-white text-sm font-semibold', {
+    'bg-blue-500 order-2': isUser,
+    'bg-gray-600': !isUser,
+  }
+  );
+
+  const bubbleClasses = clsx(
+    'max-w-xl lg:max-w-3xl rounded-lg prose prose-invert max-w-none px-4 py-2', {
+    'bg-blue-600 text-white order-1': isUser,
+    'bg-gray-700 text-gray-200': !isUser,
+  }
+  );
+
   return (
-    <div
-      className={`flex items-start gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
-    >
+    <div className={containerClasses}>
       {/* Avatar / label */}
-      <div
-        className={`flex-shrink-0 p-6 h-8 w-8 rounded-full flex items-center justify-center text-white text-sm font-semibold ${isUser ? 'bg-blue-500 order-2' : 'bg-gray-600'
-          }`}
-      >
+      <div className={avatarClasses}>
         {isUser ? 'You' : 'AI'}
       </div>
 
       {/* Message bubble */}
-      <div
-        className={`max-w-xl lg:max-w-3xl rounded-lg ${isUser
-            ? 'bg-blue-600 text-white order-1 px-4 py-2'
-            : 'bg-gray-700 text-gray-200 px-4 py-2'
-          } prose prose-invert max-w-none`}
-      >
+      <div className={bubbleClasses}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{ code: CodeBlock }}
@@ -36,4 +47,7 @@ const ChatMessage = ({ role, content }) => {
   );
 };
 
-export default ChatMessage;
+// ✅ BEST PRACTICE: Memoize the component. This prevents messages that haven't changed
+// from re-rendering every time a new chunk of the *latest* message streams in.
+// This is a huge performance boost for long conversations.
+export default React.memo(ChatMessage);

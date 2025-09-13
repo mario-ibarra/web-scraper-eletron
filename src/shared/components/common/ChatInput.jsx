@@ -1,40 +1,35 @@
-// src/shared/components/common/ChatInput.jsx
 import React, { useState, useRef, useEffect } from 'react';
-import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
+import { PaperAirplaneIcon, StopCircleIcon } from '@heroicons/react/24/solid'; // Using solid for more visual weight
 
-
-const ChatInput = ({ onSubmit, disabled = false }) => {
- 
-  const [prompt, setPrompt] = useState('');
+const ChatInput = ({ onSubmit, isThinking, onStop }) => {
+  const [inputValue, setInputValue] = useState('');
   const textareaRef = useRef(null);
 
- 
+  // Auto-sizing textarea effect
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto'; // Reset height
-     
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto';
+      textarea.style.height = `${textarea.scrollHeight}px`;
     }
-  }, [prompt]);
+  }, [inputValue]);
 
+  // ✅ FIX: Auto-focus the textarea when the AI is done responding.
   useEffect(() => {
-    if (typeof onSubmit !== 'function') {
-      console.error('ChatInput: onSubmit is not a function');
+    if (!isThinking && textareaRef.current) {
+      textareaRef.current.focus();
     }
-  }, [onSubmit]);
+  }, [isThinking]); // This effect runs whenever `isThinking` changes.
 
-  // ✅ This is the single, correct submit handler.
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (prompt.trim() && !disabled) {
-      onSubmit(prompt.trim()); // ✅ Corrected from `onSend`
-      setPrompt('');
+    if (inputValue.trim() && !isThinking) {
+      onSubmit(inputValue);
+      setInputValue('');
     }
   };
 
-  // ✅ This correctly calls our new `handleSubmit` function.
   const handleKeyDown = (e) => {
-    // Send on Enter, but allow new lines with Shift+Enter
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit(e);
@@ -42,28 +37,42 @@ const ChatInput = ({ onSubmit, disabled = false }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-end gap-3 p-2 bg-gray-800 rounded-lg border border-gray-700">
+    <form onSubmit={handleSubmit} className="relative">
       <textarea
         ref={textareaRef}
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder="Type your message..."
-        disabled={disabled}
-        className="flex-1 bg-transparent text-white p-2 rounded-lg resize-none focus:outline-none placeholder-gray-500"
-        rows={1}
+        placeholder="Type your message here..."
+        rows="1"
+        disabled={isThinking}
+        // ✅ FIX: Add padding on the right to make space for the buttons
+        className="w-full p-3 pr-24 bg-gray-800 border border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:outline-none text-white disabled:opacity-60 transition-all duration-150"
+        style={{ maxHeight: '250px' }}
       />
-      <button
-        type="submit"
-        disabled={!prompt.trim() || disabled}
-        className="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        aria-label="Send message"
-      >
-        <PaperAirplaneIcon className="h-5 w-5" />
-      </button>
+      {/* ✅ FIX: Container for buttons, absolutely positioned on the right */}
+      <div className="absolute right-3 bottom-2.5 flex items-center gap-2">
+        {isThinking && (
+          <button
+            type="button" // Important: type="button" to prevent form submission
+            onClick={onStop}
+            className="p-1 text-gray-400 hover:text-white"
+            title="Stop generating"
+          >
+            <StopCircleIcon className="h-7 w-7 text-red-500 hover:text-red-400" />
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={isThinking || !inputValue.trim()}
+          className="p-2 bg-blue-600 rounded-full text-white disabled:bg-gray-600 disabled:cursor-not-allowed hover:bg-blue-700 transition-colors"
+          title="Send message"
+        >
+          <PaperAirplaneIcon className="h-5 w-5" />
+        </button>
+      </div>
     </form>
   );
 };
 
 export default ChatInput;
-

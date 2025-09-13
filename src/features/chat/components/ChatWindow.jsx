@@ -1,6 +1,4 @@
-// src/features/chat/components/ChatWindow.jsx
 import React, { useEffect, useRef } from 'react';
-
 import { useAppContext } from '@core/contexts/AppContext';
 import ChatInput from '@shared/components/common/ChatInput';
 import TopBar from '@shared/components/layout/TopBar';
@@ -14,14 +12,19 @@ const ChatWindow = ({ onNewChat }) => {
     handleStopStream,
   } = useAppContext();
 
-  const scrollRef = useRef(null);
+  // ✅ FIX: Renamed for clarity
+  const messagesEndRef = useRef(null);
+  const scrollContainerRef = useRef(null);
 
-  /* Scroll to the bottom whenever a new message arrives */
+  // ✅ FIX: A much smoother and more reliable scrolling mechanism
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   useEffect(() => {
-    if (scrollRef.current && currentChat?.messages) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [currentChat?.messages]);
+    // Scroll to bottom whenever messages update, especially during streaming
+    scrollToBottom();
+  }, [currentChat?.messages, isStreaming]); // Depend on isStreaming to catch the final scroll
 
   /* No chat selected → welcome screen */
   if (!currentChat) {
@@ -43,17 +46,23 @@ const ChatWindow = ({ onNewChat }) => {
     <div className="flex flex-col h-full bg-gray-900">
       <TopBar onOpenSettings={() => alert('Open Settings')} />
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
+      {/* Container for messages */}
+      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 space-y-4">
         {currentChat?.messages?.map((msg, index) => (
+          // ✅ BEST PRACTICE: Memoize ChatMessage for performance on long chats
+          // You would wrap the export of ChatMessage with React.memo()
           <ChatMessage key={index} role={msg.role} content={msg.content} />
         ))}
+        {/* ✅ FIX: This is our invisible anchor for smooth scrolling */}
+        <div ref={messagesEndRef} />
       </div>
 
+      {/* Input area */}
       <div className="flex-shrink-0 p-4 border-t border-gray-700">
         <ChatInput
           isThinking={isStreaming}
           onSubmit={handleSendMessage}
-          onStop={handleStopStream}
+          onStop={handleStopStream} // Pass the stop handler
         />
       </div>
     </div>

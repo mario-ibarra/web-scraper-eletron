@@ -1,8 +1,7 @@
-// A modern HTTP client for making async/await requests.
-// Remember to install it: npm install axios --save-dev
+
 const { default: axios } = require('axios');
 
-// The native 'http' module is still excellent for handling response streams.
+
 const http = require('http');
 const fs = require('fs');
 
