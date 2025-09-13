@@ -32,7 +32,6 @@ const ChatInput = ({ onSubmit, disabled = false }) => {
     }
   };
 
-
   // ✅ This correctly calls our new `handleSubmit` function.
   const handleKeyDown = (e) => {
     // Send on Enter, but allow new lines with Shift+Enter

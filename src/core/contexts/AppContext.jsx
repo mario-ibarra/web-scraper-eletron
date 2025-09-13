@@ -82,16 +82,11 @@ export const AppProvider = ({ children }) => {
     return () => window.electronAPI.removeStreamListeners();
   }, [currentChatId, setChats]); // Dependencies are correct
 
-  
-
-  // --- Chat Management Functions (HERE ARE THE FIXES) ---
 
   const handleSelectChat = (id) => {
     setCurrentChatId(id);
   };
 
-  // ✅ FIX 1: Corrected handleNewChat. It should not use tempChat or setActiveView.
-  // Its only job is to update the DATA. The UI will react to this change.
   const handleNewChat = () => {
     const newChat = {
       id: uuidv4(),
@@ -112,9 +107,6 @@ export const AppProvider = ({ children }) => {
   };
 
 
- 
-
-  // ✅ FIX 3: Corrected handleRenameChat. Simplified to remove `tempChat` logic.
   const handleRenameChat = (id, newTitle) => {
     setChats(prevChats =>
       prevChats.map(chat =>
@@ -122,8 +114,6 @@ export const AppProvider = ({ children }) => {
       )
     );
   };
-
- // Send Message fuction with new refactor
 
   const handleSendMessage = useCallback((userMessage) => {
     console.log('[AppContext] handleSendMessage received:', userMessage);
@@ -171,25 +161,30 @@ export const AppProvider = ({ children }) => {
     if (!chatId || !userMessage.trim()) return;
 
     const userMsg = { role: 'user', content: userMessage };
+    let messagesForApi = [];
 
     setChats(prevChats =>
       prevChats.map(chat => {
         if (chat.id === chatId) {
-          const updatedMessages = [...chat.messages, userMsg];
+          messagesForApi = [...chat.messages, userMsg];
+          const updatedMessages = [...messagesForApi, { role: 'assistant', content: '' }];
           const needsTitle = chat.title === 'New Chat' && chat.messages.length === 0;
           const newTitle = needsTitle ? userMessage.substring(0, 40) : chat.title;
 
-          return { ...chat, messages: updatedMessages, title: newTitle, updatedAt: new Date().toISOString() };
+          return { ...chat, messages: updatedMessages, title: newTitle };
         }
         return chat;
       })
     );
 
-    // Optional: trigger LLM response for this chat
-    // window.electronAPI.streamChat({ model: selectedModel, messages: updatedMessages });
+    setIsStreaming(true);
+
+    window.electronAPI.streamChat({
+      model: selectedModel,
+      messages: messagesForApi,
+    });
   };
 
-  // src/core/contexts/AppContext.jsx
   const handleStopStream = () => {
     console.log('[AppContext] Stopping stream...');
     window.electronAPI.stopStream();
