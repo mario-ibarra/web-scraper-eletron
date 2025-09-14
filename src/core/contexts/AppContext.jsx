@@ -8,79 +8,78 @@ const AppContext = createContext();
 export const useAppContext = () => useContext(AppContext);
 
 export const AppProvider = ({ children }) => {
-  // --- These are the ONLY state variables we should be using ---
   const [chats, setChats] = useLocalStorage('chats', []);
   const [currentChatId, setCurrentChatId] = useLocalStorage('currentChatId', null);
   const [models, setModels] = useState([]);
   const [selectedModel, setSelectedModel] = useLocalStorage('selectedModel', '');
   const [isStreaming, setIsStreaming] = useState(false);
+  const [modelsLoading, setModelsLoading] = useState(true);
 
-  // --- Effects (No changes needed here, they are correct) ---
+  // Effect to fetch available models ONCE on startup
   useEffect(() => {
     const fetchModels = async () => {
-      console.log('Fetching models...');
-      const response = await window.electronAPI.getModels();
-      if (response.models) {
-        setModels(response.models);
-        const modelTags = response.models.map(m => m.model);
-        if (!selectedModel || !modelTags.includes(selectedModel)) {
-          setSelectedModel(modelTags[0] || '');
+      setModelsLoading(true);
+      try {
+        const response = await window.electronAPI.getModels();
+        if (response.models && response.models.length > 0) {
+          setModels(response.models);
+          const modelTags = response.models.map(m => m.model);
+          if (!selectedModel || !modelTags.includes(selectedModel)) {
+            setSelectedModel(modelTags[0]);
+          }
+        } else {
+          if (response.error) {
+            console.error("Failed to fetch models:", response.error);
+            toast.error("Could not fetch AI models. Is Ollama running?");
+          }
+          setModels([]);
         }
-      } else {
-        console.error("Failed to fetch models:", response.error);
+      } catch (error) {
+        console.error("Critical error fetching models:", error);
+        toast.error("An error occurred while fetching models.");
+      } finally {
+        setModelsLoading(false);
       }
     };
     fetchModels();
-  }, []); // The empty dependency array is correct.
+    // ✅ FIX: The dependency array is now empty. This is CRITICAL.
+    // It tells React to run this effect ONLY ONCE when the component first mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // <-- THIS IS THE FIX
 
-
+  // Effect to handle incoming stream data from the main process
   useEffect(() => {
-    // ✅ This is the corrected, IMMUTABLE version of handleStreamChunk
     const handleStreamChunk = (chunk) => {
       if (chunk.content) {
-        // Add a log to confirm this function is now firing
-        console.log('[AppContext] Stream chunk received:', chunk.content);
-
         setChats(prevChats =>
           prevChats.map(chat => {
-            // Find the active chat
             if (chat.id === currentChatId) {
-              // Create a completely new messages array
-              const updatedMessages = chat.messages.map((msg, index) => {
-                // Find the last message (the assistant's placeholder)
-                if (index === chat.messages.length - 1 && msg.role === 'assistant') {
-                  // Return a NEW message object with the combined content
-                  return { ...msg, content: msg.content + chunk.content };
-                }
-                // Return all other messages unchanged
-                return msg;
-              });
-              // Return a NEW chat object with the NEW messages array
-              return { ...chat, messages: updatedMessages };
+              const updatedMessages = [...chat.messages];
+              const lastMessage = updatedMessages[updatedMessages.length - 1];
+              if (lastMessage && lastMessage.role === 'assistant') {
+                lastMessage.content += chunk.content;
+              }
+              return { ...chat, messages: updatedMessages, updatedAt: new Date().toISOString() };
             }
-            // Return all other chats unchanged
             return chat;
           })
         );
       }
     };
 
-    const handleStreamEnd = () => {
-      console.log('[AppContext] Stream ended.');
-      setIsStreaming(false);
-    };
+    const handleStreamEnd = () => setIsStreaming(false);
     const handleStreamError = (error) => {
       console.error('[AppContext] Stream error:', error);
+      toast.error(`An error occurred: ${error.error || 'Unknown stream error'}`);
       setIsStreaming(false);
     };
 
-    // This setup part remains the same
     window.electronAPI.onStreamChunk(handleStreamChunk);
     window.electronAPI.onStreamEnd(handleStreamEnd);
     window.electronAPI.onStreamError(handleStreamError);
 
     return () => window.electronAPI.removeStreamListeners();
-  }, [currentChatId, setChats]); // Dependencies are correct
+  }, [currentChatId, setChats]);
 
 
   const handleSelectChat = (id) => {
@@ -93,9 +92,10 @@ export const AppProvider = ({ children }) => {
       title: 'New Chat',
       messages: [],
       createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
     setChats(prevChats => [newChat, ...prevChats]);
-    setCurrentChatId(newChat.id); // This will trigger the `key` change in AppLayout
+    setCurrentChatId(newChat.id);
   };
 
   const handleDeleteChat = (id) => {
@@ -106,30 +106,22 @@ export const AppProvider = ({ children }) => {
     toast.success('Chat deleted');
   };
 
-
   const handleRenameChat = (id, newTitle) => {
     setChats(prevChats =>
       prevChats.map(chat =>
-        chat.id === id ? { ...chat, title: newTitle } : chat
+        chat.id === id ? { ...chat, title: newTitle, updatedAt: new Date().toISOString() } : chat
       )
     );
   };
 
-  const handleSendMessage = useCallback((userMessage) => {
-    console.log('[AppContext] handleSendMessage received:', userMessage);
-
+  const handleSendMessage = useCallback((userMessage, images = []) => {
     if (!currentChatId || isStreaming || !selectedModel) {
-      console.error('[AppContext] Send message blocked!', {
-        currentChatId,
-        isStreaming,
-        selectedModel,
-      });
+      console.error('Send message blocked:', { currentChatId, isStreaming, selectedModel });
       return;
     }
-
     setIsStreaming(true);
 
-    const userMsg = { role: 'user', content: userMessage };
+    const userMsg = { role: 'user', content: userMessage, images: images };
     const assistantMsg = { role: 'assistant', content: '' };
     let messagesForApi;
 
@@ -138,64 +130,28 @@ export const AppProvider = ({ children }) => {
         if (chat.id === currentChatId) {
           messagesForApi = [...chat.messages, userMsg];
           const updatedMessages = [...messagesForApi, assistantMsg];
-
           const needsTitle = chat.title === 'New Chat' && chat.messages.length === 0;
           const newTitle = needsTitle ? userMessage.substring(0, 40) : chat.title;
-
-          return { ...chat, messages: updatedMessages, title: newTitle };
+          return {
+            ...chat,
+            messages: updatedMessages,
+            title: newTitle,
+            updatedAt: new Date().toISOString()
+          };
         }
         return chat;
       })
     );
 
-    window.electronAPI.streamChat({
-      model: selectedModel,
-      messages: messagesForApi,
-    });
+    window.electronAPI.streamChat({ model: selectedModel, messages: messagesForApi });
   }, [currentChatId, isStreaming, selectedModel, setChats]);
 
-
-  const handleSendMessageToChat = (chatId, userMessage) => {
-    console.log('[AppContext] handleSendMessageToChat received:', { chatId, userMessage });
-
-    if (!chatId || !userMessage.trim()) return;
-
-    const userMsg = { role: 'user', content: userMessage };
-    let messagesForApi = [];
-
-    setChats(prevChats =>
-      prevChats.map(chat => {
-        if (chat.id === chatId) {
-          messagesForApi = [...chat.messages, userMsg];
-          const updatedMessages = [...messagesForApi, { role: 'assistant', content: '' }];
-          const needsTitle = chat.title === 'New Chat' && chat.messages.length === 0;
-          const newTitle = needsTitle ? userMessage.substring(0, 40) : chat.title;
-
-          return { ...chat, messages: updatedMessages, title: newTitle };
-        }
-        return chat;
-      })
-    );
-
-    setIsStreaming(true);
-
-    window.electronAPI.streamChat({
-      model: selectedModel,
-      messages: messagesForApi,
-    });
-  };
-
   const handleStopStream = () => {
-    console.log('[AppContext] Stopping stream...');
+    console.log('[AppContext] User requested to stop stream.');
     window.electronAPI.stopStream();
-    setIsStreaming(false); // Immediately update UI
+    setIsStreaming(false);
   };
 
-
-
-
-
-  // --- Value provided to the rest of the app ---
   const currentChat = chats.find(chat => chat.id === currentChatId);
 
   const value = {
@@ -207,14 +163,13 @@ export const AppProvider = ({ children }) => {
     handleDeleteChat,
     handleRenameChat,
     handleSendMessage,
-    handleSendMessageToChat,
     models,
     selectedModel,
     setSelectedModel,
     isStreaming,
     handleStopStream,
+    modelsLoading,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
-

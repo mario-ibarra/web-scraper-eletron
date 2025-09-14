@@ -4,7 +4,7 @@ import remarkGfm from 'remark-gfm';
 import clsx from 'clsx'; // A tiny utility for constructing className strings conditionally
 import CodeBlock from '@shared/components/common/CodeBlock';
 
-const ChatMessage = ({ role, content }) => {
+const ChatMessage = ({ role, content, images }) => {
   const isUser = role === 'user';
 
   // ✅ Using clsx makes conditional classes much cleaner to read
@@ -36,6 +36,9 @@ const ChatMessage = ({ role, content }) => {
 
       {/* Message bubble */}
       <div className={bubbleClasses}>
+        {images && images.map((img, idx) => (
+          <img key={idx} src={img} alt="User upload" className="rounded-md mb-2 max-w-xs" />
+        ))}
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{ code: CodeBlock }}

@@ -1,6 +1,8 @@
 const { default: axios } = require('axios');
 const http = require('http'); // Required for streaming and stopping
 const fs = require('fs');
+const mime = require('mime-types');
+
 
 const FLASK_BASE_URL = 'http://127.0.0.1:5000';
 
@@ -98,6 +100,27 @@ function registerIpcHandlers(ipcMain, dialog) {
     }
   });
 
+  // ✅ FIX: This is the handler that was being called but didn't exist in the preload script.
+  // It's responsible for showing the dialog AND reading the file as Base64.
+  ipcMain.handle('dialog:open-image', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      properties: ['openFile'],
+      filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp'] }],
+    });
+    if (!canceled && filePaths.length > 0) {
+      try {
+        const imagePath = filePaths[0];
+        const data = fs.readFileSync(imagePath);
+        const base64 = data.toString('base64');
+        const mimeType = mime.lookup(imagePath) || 'application/octet-stream';
+        return { canceled: false, file: { path: imagePath, mimeType, base64 } };
+      } catch (err) {
+        console.error('Failed to read image file:', err);
+        return { canceled: true, error: err.message };
+      }
+    }
+    return { canceled: true, filePaths: [] };
+  });
 
   // --- File System and Dialog Handlers ---
 
@@ -124,6 +147,7 @@ function registerIpcHandlers(ipcMain, dialog) {
   });
 
   console.log('[IPC] All handlers have been successfully registered.');
+
 }
 
 module.exports = { registerIpcHandlers };

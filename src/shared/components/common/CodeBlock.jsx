@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { atomDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-// ✅ CHANGE: Replaced react-icons with heroicons
 import { ClipboardDocumentIcon, CheckIcon } from '@heroicons/react/24/outline';
 
 const CodeBlock = ({ node, inline, className, children, ...props }) => {
@@ -12,11 +11,10 @@ const CodeBlock = ({ node, inline, className, children, ...props }) => {
 
   const handleCopy = () => {
     setIsCopied(true);
-    setTimeout(() => {
-      setIsCopied(false);
-    }, 2000);
+    setTimeout(() => setIsCopied(false), 2000);
   };
 
+  // This handles multi-line code blocks (```)
   if (!inline && match) {
     return (
       <div className="relative my-4 rounded-md bg-[#2d2d2d] text-sm">
@@ -25,17 +23,9 @@ const CodeBlock = ({ node, inline, className, children, ...props }) => {
           <CopyToClipboard text={codeString} onCopy={handleCopy}>
             <button className="flex items-center gap-1.5 text-xs text-gray-300 hover:text-white transition-colors">
               {isCopied ? (
-                <>
-                  {/* ✅ CHANGE: Swapped FiCheck for CheckIcon */}
-                  <CheckIcon className="h-4 w-4 text-green-400" />
-                  Copied!
-                </>
+                <><CheckIcon className="h-4 w-4 text-green-400" /> Copied!</>
               ) : (
-                <>
-                  {/* ✅ CHANGE: Swapped FiCopy for ClipboardDocumentIcon */}
-                  <ClipboardDocumentIcon className="h-4 w-4" />
-                  Copy code
-                </>
+                <><ClipboardDocumentIcon className="h-4 w-4" /> Copy code</>
               )}
             </button>
           </CopyToClipboard>
@@ -49,8 +39,8 @@ const CodeBlock = ({ node, inline, className, children, ...props }) => {
             padding: '1rem',
             margin: 0,
             overflow: 'auto',
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-all',
+            whiteSpace: 'pre-wrap',   // Wraps normal long lines
+            wordBreak: 'break-all',   // Forces breaks in unbreakable words
           }}
           {...props}
         >
@@ -60,9 +50,11 @@ const CodeBlock = ({ node, inline, className, children, ...props }) => {
     );
   }
 
+  // ✅ FIX: This handles inline code (`code`) and applies aggressive breaking.
+  // The combination of these classes ensures even long classNames will wrap.
   return (
     <code
-      className="bg-gray-700/50 text-red-300 px-1.5 py-0.5 rounded-sm text-sm font-mono break-all"
+      className="bg-gray-700/50 text-red-300 px-1.5 py-0.5 rounded-sm text-sm font-mono break-all whitespace-pre-wrap"
       {...props}
     >
       {children}
@@ -70,4 +62,4 @@ const CodeBlock = ({ node, inline, className, children, ...props }) => {
   );
 };
 
-export default CodeBlock;
+export default React.memo(CodeBlock);
