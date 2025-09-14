@@ -6,7 +6,7 @@ import json
 
 app = Flask(__name__)
 
-# --- Model Loading Endpoint ---
+# --- Model Loading Endpoint (Restored your correct logic) ---
 
 @app.route('/api/models', methods=['GET'])
 def get_models():
@@ -21,24 +21,22 @@ def get_models():
         clean_models_list = []
         
         for model_obj in response_object['models']:
-            details_obj = model_obj.details
-            details_dict = {}
-            if details_obj:
-                details_dict = {
-                    'parent_model': getattr(details_obj, 'parent_model', ''),
-                    'format': getattr(details_obj, 'format', ''),
-                    'family': getattr(details_obj, 'family', ''),
-                    'families': getattr(details_obj, 'families', []),
-                    'parameter_size': getattr(details_obj, 'parameter_size', ''),
-                    'quantization_level': getattr(details_obj, 'quantization_level', '')
-                }
+            details_obj = model_obj.get('details', {})
+            details_dict = {
+                'parent_model': details_obj.get('parent_model', ''),
+                'format': details_obj.get('format', ''),
+                'family': details_obj.get('family', ''),
+                'families': details_obj.get('families', []),
+                'parameter_size': details_obj.get('parameter_size', ''),
+                'quantization_level': details_obj.get('quantization_level', '')
+            }
 
             clean_dict = {
-                'name': getattr(model_obj, 'model', ''),
-                'model': getattr(model_obj, 'model', ''),
-                'modified_at': getattr(model_obj, 'modified_at', None).isoformat() if getattr(model_obj, 'modified_at', None) else '',
-                'size': getattr(model_obj, 'size', 0),
-                'digest': getattr(model_obj, 'digest', ''),
+                'name': model_obj.get('name', ''),
+                'model': model_obj.get('model', ''),
+                'modified_at': model_obj.get('modified_at', ''),
+                'size': model_obj.get('size', 0),
+                'digest': model_obj.get('digest', ''),
                 'details': details_dict
             }
             clean_models_list.append(clean_dict)
@@ -52,14 +50,11 @@ def get_models():
         traceback.print_exc()
         return jsonify({"error": f"An unexpected error occurred: {e}"}), 500
 
-# --- Chat Streaming Endpoint ---
+# --- Chat Streaming Endpoint (With Debugging Prints) ---
 
 @app.route('/api/chat/stream', methods=['POST'])
 def chat_stream():
-    """
-    Handles streaming chat completions from Ollama, now with image pre-processing.
-    """
-    print("\n--- [FLASK] Request received at /api/chat/stream ---")
+    print("\n--- [FLASK DEBUG] Request received at /api/chat/stream ---")
     try:
         data = request.get_json()
         model = data.get('model')
@@ -68,49 +63,49 @@ def chat_stream():
         if not model or not messages:
             return jsonify({"error": "Missing 'model' or 'messages'"}), 400
 
-        # ✅ FIX: Pre-process messages to clean image data before sending to Ollama.
-        print("[FLASK] Pre-processing messages for image data...")
+        print("[FLASK DEBUG] Pre-processing messages for image data...")
         for message in messages:
-            # Check if the message has an 'images' key with content
             if 'images' in message and message['images']:
                 clean_images = []
                 for image_data_url in message['images']:
-                    # A Data URL is formatted as "data:[<mediatype>][;base64],<data>"
-                    # We need to extract just the <data> part.
                     try:
-                        # Find the comma and take everything after it
-                        header, encoded_data = image_data_url.split(',', 1)
+                        _header, encoded_data = image_data_url.split(',', 1)
                         clean_images.append(encoded_data)
                     except ValueError:
-                        print(f"[FLASK WARNING] Skipping an image that was not a valid Data URL.")
-                        pass # Ignore malformed image data
+                        print("[FLASK DEBUG WARNING] Skipping an image that was not a valid Data URL.")
+                        pass
                 
-                # Replace the original 'images' list with the cleaned list
                 message['images'] = clean_images
-                print(f"[FLASK] Successfully cleaned {len(clean_images)} image(s) for a message.")
-        # --- End of FIX ---
+        
+        print("\n--- [FLASK DEBUG] FINAL PAYLOAD TO OLLAMA (Image data truncated) ---")
+        for msg in messages:
+            msg_copy = msg.copy()
+            if 'images' in msg_copy and msg_copy['images']:
+                msg_copy['images'] = [f"{img[:30]}..." for img in msg_copy['images']]
+            print(json.dumps(msg_copy, indent=2))
+        print("------------------------------------------------------------------\n")
 
     except Exception as e:
-        print(f"[FLASK ERROR] Error parsing request JSON: {e}")
+        print(f"[FLASK DEBUG ERROR] Error during request pre-processing: {e}")
+        traceback.print_exc()
         return jsonify({"error": "Invalid JSON in request body"}), 400
     
     def generate():
         try:
-            # Now, the 'messages' payload is safe to send to Ollama
             stream = ollama.chat(model=model, messages=messages, stream=True)
             for chunk in stream:
                 if 'message' in chunk and 'content' in chunk['message']:
                     yield json.dumps({'content': chunk['message']['content']}) + '\n'
         except Exception as e:
-            print(f"\n--- [FLASK ERROR] Error during Ollama stream ---")
+            print(f"\n--- [FLASK CRITICAL ERROR] CRASH INSIDE OLLAMA STREAM ---")
             traceback.print_exc()
-            # Send a structured error back to the frontend
             yield json.dumps({'error': f"Ollama API Error: {str(e)}"}) + '\n'
 
     return Response(stream_with_context(generate()), mimetype='application/json')
 
 # --- Server Start ---
-
 if __name__ == '__main__':
     print("PYTHON_SERVER_READY") 
-    app.run(host='127.0.0.1', port=5000)
+    # ✅ THE DEFINITIVE FIX: Keep debug for error pages, but disable the reloader
+    # that hides the traceback from Electron's process logger.
+    app.run(host='127.0.0.1', port=5000, debug=True, use_reloader=False)

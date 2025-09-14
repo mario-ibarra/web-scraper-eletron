@@ -43,18 +43,8 @@ const ChatActionsBar = ({ chat }) => {
   };
 
   return (
-    <div className="flex items-center gap-3">
-      <p className="text-sm text-gray-400 mr-auto">Actions:</p>
-      <button
-        onClick={handleCopy}
-        disabled={isDisabled}
-        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-gray-600 rounded-md hover:bg-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        <ClipboardDocumentIcon className="h-4 w-4" />
-        Copy
-      </button>
-      <div className="h-5 w-px bg-gray-600" /> {/* Visual separator */}
-      <p className="text-sm text-gray-400">Export as:</p>
+    <div className="flex items-center gap-2">
+      <p className="text-sm text-gray-400 mr-auto">Export as:</p>
       <button
         onClick={() => handleExport('Markdown')}
         disabled={isDisabled}
@@ -78,6 +68,15 @@ const ChatActionsBar = ({ chat }) => {
       >
         <DocumentArrowDownIcon className="h-4 w-4" />
         PDF
+      </button>
+      <div className="h-5 w-px bg-gray-600" /> {/* Visual separator */}
+      <button
+        onClick={handleCopy}
+        disabled={isDisabled}
+        className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-gray-600 rounded-md hover:bg-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <ClipboardDocumentIcon className="h-4 w-4" />
+        Copy
       </button>
     </div>
   );

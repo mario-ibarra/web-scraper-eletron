@@ -15,7 +15,8 @@
   "scripts": {
     "start": "electron-forge start",
     "package": "electron-forge package",
-    "make": "electron-forge make"
+    "make": "electron-forge make",
+    "clean": "rd /s /q .webpack"
   },
   "keywords": [],
   "author": "Mario Ibarra",

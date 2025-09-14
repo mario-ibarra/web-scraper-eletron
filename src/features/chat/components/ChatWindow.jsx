@@ -1,14 +1,18 @@
-import React, { useEffect, useRef, useMemo } from 'react';
+import React, { useEffect, useRef, useMemo, useState } from 'react';
 import { useAppContext } from '@core/contexts/AppContext';
 import ChatInput from '@shared/components/common/ChatInput';
 import TopBar from '@shared/components/layout/TopBar';
 import ChatMessage from '@shared/components/common/ChatMessage';
-import ChatInputToolbar from '@shared/components/common/ChatInputToolbar'; // Import the new toolbar
-import { useTextToSpeech } from '@core/hooks/useTextToSpeech'; // Import the new hook
+import ChatInputToolbar from '@shared/components/common/ChatInputToolbar';
+import { useTextToSpeech } from '@core/hooks/useTextToSpeech';
+import { XCircleIcon } from '@heroicons/react/24/solid'; // For the remove image button
 
 const ChatWindow = ({ onNewChat }) => {
   const { currentChat, handleSendMessage, isStreaming, handleStopStream } = useAppContext();
   const { isSpeaking, speak, stop } = useTextToSpeech();
+
+  // ✅ FIX: Create state to hold the image that is "staged" for the next message.
+  const [stagedImage, setStagedImage] = useState(null); // Will be a Base64 Data URL
 
   const messagesEndRef = useRef(null);
 
@@ -20,7 +24,6 @@ const ChatWindow = ({ onNewChat }) => {
     scrollToBottom();
   }, [currentChat?.messages, isStreaming]);
 
-  // Memoize the last AI message to prevent re-calculations on every render
   const lastAiMessageText = useMemo(() => {
     if (!currentChat?.messages) return null;
     const aiMessages = currentChat.messages.filter(msg => msg.role !== 'user' && msg.content);
@@ -35,25 +38,29 @@ const ChatWindow = ({ onNewChat }) => {
     }
   };
 
+  // ✅ FIX: This function now ONLY stages the image, it does not send a message.
   const handleImageUpload = async () => {
     if (window.electronAPI) {
       const result = await window.electronAPI.openImageDialog();
       if (!result.canceled && result.file) {
-        // You'll need to update handleSendMessage in your context to accept images
-        // For example: handleSendMessage("Describe this image", [result.file.base64]);
         const { base64, mimeType } = result.file;
         const imageSrc = `data:${mimeType};base64,${base64}`;
-
-        // This is a placeholder for the real implementation in your AppContext
-        // It should add the image to the message object.
-        console.log("Image selected. Sending to context...");
-        handleSendMessage("Describe this image for me.", [imageSrc]);
+        setStagedImage(imageSrc); // Put the image into our staging state
       }
     }
   };
 
+  // ✅ FIX: This new function is passed to ChatInput. It sends both the text and the staged image.
+  const handleSubmitMessage = (text) => {
+    // Pass the text, and if a staged image exists, pass it in an array.
+    handleSendMessage(text, stagedImage ? [stagedImage] : []);
+    // Clear the staged image after sending.
+    setStagedImage(null);
+  };
+
   /* No chat selected → welcome screen */
   if (!currentChat) {
+    // ... (This part is unchanged)
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-400 bg-gray-900">
         <h1 className="text-2xl">Welcome to Your AI Assistant</h1>
@@ -71,26 +78,37 @@ const ChatWindow = ({ onNewChat }) => {
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {currentChat?.messages?.map((msg, index) => (
-          // IMPORTANT: Your ChatMessage component will need to be updated
-          // to render an <img> tag if msg.images exists.
           <ChatMessage key={`${currentChat.id}-${index}`} role={msg.role} content={msg.content} images={msg.images} />
         ))}
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Input area now contains the toolbar AND the input */}
       <div className="flex-shrink-0 p-4 border-t border-gray-700">
-        {/* ✅ Our new, reusable toolbar is here! */}
         <ChatInputToolbar
           onListenClick={handleListenClick}
           isSpeaking={isSpeaking}
           canListen={!isStreaming && !!lastAiMessageText}
           onImageUpload={handleImageUpload}
-          showImageUpload={true} // Explicitly show the button in this window
+          showImageUpload={true}
         />
+
+        {/* ✅ FIX: Add a preview for the staged image. */}
+        {stagedImage && (
+          <div className="relative inline-block mb-2">
+            <img src={stagedImage} alt="Staged upload" className="h-20 w-20 object-cover rounded-md" />
+            <button
+              onClick={() => setStagedImage(null)}
+              className="absolute -top-2 -right-2 bg-gray-800 rounded-full text-white hover:text-red-500"
+              title="Remove image"
+            >
+              <XCircleIcon className="h-6 w-6" />
+            </button>
+          </div>
+        )}
+
         <ChatInput
           isThinking={isStreaming}
-          onSubmit={handleSendMessage}
+          onSubmit={handleSubmitMessage} // Pass our new handler to the input
           onStop={handleStopStream}
         />
       </div>
