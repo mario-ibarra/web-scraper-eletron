@@ -30,14 +30,6 @@ my-ai-app/
 │       │   ├── ChatHistory.jsx
 │       │   └── PromptInput.jsx
 │       │
-│       ├── screens/
-│       │   ├── AgentsAtWork.jsx
-│       │   ├── DocumentProcessingWindow.jsx
-│       │   ├── DocumentWindow.jsx
-│       │   ├── MLWindow.jsx
-│       │   ├── ResearchWindow.jsx
-│       │   ├── VideosWindow.jsx
-│       │   └── WelcomeScreen.jsx
 │       │
 │       ├── settings/
 │       │   └── SettingsWindow.jsx
