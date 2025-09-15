@@ -1,0 +1,15 @@
+/* src/styles/themes/toast.css */
+
+.toast {
+  background-color: #1B2231;
+  /* Darkest color from your theme (e.g., Atom's dark background) */
+  color: #D8DEE9;
+  /* Light text color matching your theme */
+
+  .toast__close-button {
+    border-color: #4A5167;
+    /* Button color for a match to your theme (Atom's accent) */
+    background: transparent;
+    /* No background, just the outline */
+  }
+}

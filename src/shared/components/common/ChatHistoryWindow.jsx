@@ -4,7 +4,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { useAppContext } from '@core/contexts/AppContext';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
-import ChatActionsBar from './ChatActionsBar'; // ✅ Import the new component
+import ExportButtons from './ExportButtons'; 
 
 const ChatHistoryWindow = ({ onRenameChat, onDeleteChat }) => {
   const {
@@ -74,8 +74,11 @@ const ChatHistoryWindow = ({ onRenameChat, onDeleteChat }) => {
 
       {/* --- ACTION BUTTONS FOOTER --- */}
       {/* ✅ This is now beautifully clean and simple */}
-      <div className="flex-shrink-0 py-2">
+      {/* <div className="flex-shrink-0 py-2">
         <ChatActionsBar chat={selectedChat} />
+      </div> */}
+      <div className="flex-shrink-0 py-2">
+        <ExportButtons selectedChat={selectedChat} />
       </div>
 
       {/* --- CHAT INPUT --- */}

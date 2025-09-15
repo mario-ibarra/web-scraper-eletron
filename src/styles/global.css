@@ -23,8 +23,7 @@
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     background-color: #1e1e1e;
     color: white;
-    /* ❌ REMOVED: text-align: center; (Breaks block layout) */
-    /* ❌ REMOVED: padding-top: 50px; (Breaks full-height layout) */
+   
   }
 }
 
