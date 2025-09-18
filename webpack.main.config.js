@@ -1,3 +1,4 @@
+//src/webpack.main.config.js
 module.exports = {
   entry: './src/main.js',
   module: {

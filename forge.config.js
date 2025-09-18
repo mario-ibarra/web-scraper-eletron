@@ -1,17 +1,20 @@
+// src/forge.config.js
 const path = require('path');
 
 module.exports = {
   packagerConfig: {
     asar: true,
-    icon: path.resolve(__dirname, 'src/assets/app-icon'), // omit extension
-    extraResource: ['./backend'],
+    icon: path.resolve(__dirname, 'src/assets/app-icon'),
+    extraResource: [
+      path.resolve(__dirname, 'backend') // Use absolute path
+    ],
   },
   rebuildConfig: {},
   makers: [
     {
       name: '@electron-forge/maker-squirrel',
       config: {
-        setupIcon: path.resolve(__dirname, 'src/assets/app-icon.ico'), // installer icon
+        setupIcon: path.resolve(__dirname, 'src/assets/app-icon.ico'),
       },
     },
     {
@@ -30,7 +33,7 @@ module.exports = {
           entryPoints: [
             {
               html: './src/index.html',
-              js: './src/renderer.jsx',
+              js: './src/renderer.tsx',
               name: 'main_window',
               preload: {
                 js: './src/preload.js',

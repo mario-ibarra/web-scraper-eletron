@@ -1,10 +1,10 @@
-// webpack.renderer.config.js
+// src/webpack.renderer.config.js
 const path = require('path');
+
 module.exports = {
-  // ... other properties like 'resolve' might be here ...
   module: {
     rules: [
-      // This is your EXISTING rule for JavaScript/React files. Leave it here.
+      // JavaScript/React files
       {
         test: /\.jsx?$/,
         exclude: /node_modules/,
@@ -15,7 +15,22 @@ module.exports = {
           },
         },
       },
-      // --- ADD OUR NEW CSS RULE HERE ---
+      // TypeScript/TSX files - THIS IS CRITICAL
+      {
+        test: /\.tsx?$/,
+        exclude: /node_modules/,
+        use: {
+          loader: 'babel-loader',
+          options: {
+            presets: [
+              '@babel/preset-env',
+              '@babel/preset-react',
+              '@babel/preset-typescript'
+            ],
+          },
+        },
+      },
+      // CSS files
       {
         test: /\.css$/,
         use: [
@@ -24,19 +39,15 @@ module.exports = {
           { loader: 'postcss-loader' }
         ],
       },
-      // You might have other rules for images, etc. here.
     ],
-    
   },
-  // webpack.renderer.config.js (or the merge section in electron-react-boilerplate)
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
       '@core': path.resolve(__dirname, 'src/core'),
       '@features': path.resolve(__dirname, 'src/features'),
       '@shared': path.resolve(__dirname, 'src/shared'),
-     
     },
-    extensions: ['.js', '.jsx', '.json'],
+    extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'], // Make sure .ts and .tsx are included
   },
 };

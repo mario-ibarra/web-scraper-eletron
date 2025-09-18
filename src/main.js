@@ -5,6 +5,8 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const { registerIpcHandlers } = require('./ipcHandlers');
 
+const isDev = !app.isPackaged;
+
 if (require('electron-squirrel-startup')) {
   app.quit();
 }
@@ -15,34 +17,71 @@ nativeTheme.themeSource = 'dark';
 
 // --- Python Process Management ---
 
+function getBackendPath() {
+  if (isDev) {
+    // Development: backend is in the project root (not in .webpack)
+    return path.join(__dirname, '..', '..', 'backend');
+  } else {
+    // Packaged: backend is in resources
+    return path.join(process.resourcesPath, 'backend');
+  }
+}
+
 function getPythonPath() {
-  const venvPath = path.join(app.getAppPath(), 'backend', '.venv');
+  const backendPath = getBackendPath();
+  const venvPath = path.join(backendPath, '.venv');
+
+  console.log(`[Electron] Checking for virtual environment at: ${venvPath}`);
+
   try {
+    // Check if backend directory exists
+    fs.accessSync(backendPath);
+    console.log(`[Electron] Backend directory found at: ${backendPath}`);
+
+    // Check if venv exists
     fs.accessSync(venvPath);
     console.log('[Electron] Virtual environment found.');
+
     const pythonExe = process.platform === 'win32'
       ? path.join(venvPath, 'Scripts', 'python.exe')
       : path.join(venvPath, 'bin', 'python');
+
     fs.accessSync(pythonExe);
     console.log(`[Electron] Resolved Python executable: ${pythonExe}`);
     return pythonExe;
   } catch (e) {
-    console.error(`[Electron] CRITICAL ERROR: Python executable not found in .venv or .venv itself is missing. Error: ${e.message}`);
+    console.error(`[Electron] CRITICAL ERROR: ${e.message}`);
     console.warn('[Electron] Falling back to global "python". This may not work correctly.');
     return 'python';
   }
 }
 
 function getScriptPath() {
-  const scriptPath = path.join(app.getAppPath(), 'backend', 'main.py');
-  console.log(`[Electron] Resolved Script Path: ${scriptPath}`);
+  const backendPath = getBackendPath();
+  const scriptPath = path.join(backendPath, 'main.py');
+  console.log(`[Electron] Checking for script at: ${scriptPath}`);
+
+  try {
+    fs.accessSync(scriptPath);
+    console.log(`[Electron] Script found at: ${scriptPath}`);
+  } catch (e) {
+    console.error(`[Electron] Script NOT found at: ${scriptPath}`);
+    try {
+      console.error(`[Electron] Available files in backend directory:`, fs.readdirSync(backendPath));
+    } catch (dirError) {
+      console.error(`[Electron] Could not read backend directory: ${dirError.message}`);
+    }
+  }
+
   return scriptPath;
 }
+
 
 function startPythonBackend() {
   return new Promise((resolve, reject) => {
     const pythonExe = getPythonPath();
     const script = getScriptPath();
+
     console.log(`[Electron] Attempting to spawn Python process with command: "${pythonExe}" and script: "${script}"`);
     const isWindows = process.platform === 'win32';
     pythonProcess = spawn(pythonExe, [script], { shell: isWindows });
@@ -89,12 +128,14 @@ function startPythonBackend() {
   });
 }
 
-// --- ✅ [RESTORED] Window Creation ---
+// --- Window Creation ---
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
-    icon: path.join(__dirname, 'assets', 'app-icon.ico'), // Make sure you have this icon or change the path
+    icon: isDev
+      ? path.join(__dirname, 'assets', 'app-icon.ico')
+      : path.join(process.resourcesPath, 'src', 'assets', 'app-icon.ico'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -102,12 +143,9 @@ function createWindow() {
     },
   });
   mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY);
-  // For easy debugging, you can uncomment this line:
-  // mainWindow.webContents.openDevTools();
 }
 
-
-// --- ✅ [RESTORED] App Menu ---
+// --- App Menu ---
 function createMenu() {
   const template = [
     { label: 'File', submenu: [{ role: 'quit' }] },
@@ -118,17 +156,18 @@ function createMenu() {
   Menu.setApplicationMenu(menu);
 }
 
-
 // --- App Lifecycle ---
 app.on('ready', async () => {
   try {
-    await startPythonBackend(); // 👈 Now we wait!
-    registerIpcHandlers(ipcMain, dialog); // 👈 Safe to register now
-    createWindow(); // 👈 Safe to show UI now
+    await startPythonBackend();
+    registerIpcHandlers(ipcMain, dialog);
+    createWindow();
     createMenu();
   } catch (err) {
     console.error('[Electron] ❌ Failed to start backend. Shutting down.', err);
-    dialog.showErrorBox('Startup Error', `Failed to start Python backend: ${err.message}`);
+    if (app.isReady()) {
+      dialog.showErrorBox('Startup Error', `Failed to start Python backend: ${err.message}`);
+    }
     app.quit();
   }
 });
