@@ -14,7 +14,7 @@ import {
   formatChatAsMarkdown,
   copyToClipboard,
   exportChatAsPDF,           // ← NEW
-} from '@core/utils/chatFormatters';
+} from '@/core/utils/chatFormatters';
 
 // Define message structure
 interface Message {

@@ -37,6 +37,7 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
     handleSendMessage,
     isStreaming,
     handleStopStream,
+    handleDeleteChat, // We'll use this for bulk delete
   } = useAppContext();
 
   const selectedChat = chats.find(c => c.id === currentChatId);
@@ -44,6 +45,8 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
 
   const [showConfirm, setShowConfirm] = useState(false);
   const [chatToDelete, setChatToDelete] = useState<string | null>(null);
+  const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
+  const [chatsToDelete, setChatsToDelete] = useState<string[]>([]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -67,6 +70,23 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
     setChatToDelete(null);
   };
 
+  // New function for bulk delete
+  const requestDeleteSelectedChats = (ids: string[]) => {
+    setChatsToDelete(ids);
+    setShowBulkDeleteConfirm(true);
+  };
+
+  const confirmDeleteSelectedChats = () => {
+    chatsToDelete.forEach(id => handleDeleteChat(id));
+    setShowBulkDeleteConfirm(false);
+    setChatsToDelete([]);
+  };
+
+  const cancelDeleteSelectedChats = () => {
+    setShowBulkDeleteConfirm(false);
+    setChatsToDelete([]);
+  };
+
   return (
     <div className="flex flex-col h-full w-full p-4 bg-gray-900 text-white">
       {/* --- HEADER --- */}
@@ -79,6 +99,7 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
           onSelectChat={onSelectChat}
           onRenameChat={onRenameChat}
           onDeleteChat={requestDeleteChat}
+          onDeleteSelectedChats={requestDeleteSelectedChats} // New prop
           activeChatId={currentChatId}
         />
       </div>
@@ -116,7 +137,7 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
         />
       </div>
 
-      {/* Modal is unaffected by layout */}
+      {/* Single Chat Delete Modal */}
       <ConfirmationModal
         isOpen={showConfirm}
         title="Delete Chat?"
@@ -125,6 +146,17 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
         cancelText="Cancel"
         onConfirm={confirmDeleteChat}
         onCancel={cancelDeleteChat}
+      />
+
+      {/* Bulk Delete Modal */}
+      <ConfirmationModal
+        isOpen={showBulkDeleteConfirm}
+        title="Delete Selected Chats?"
+        message={`This will permanently remove ${chatsToDelete.length} chat(s) and their messages.`}
+        confirmText="Delete All"
+        cancelText="Cancel"
+        onConfirm={confirmDeleteSelectedChats}
+        onCancel={cancelDeleteSelectedChats}
       />
     </div>
   );

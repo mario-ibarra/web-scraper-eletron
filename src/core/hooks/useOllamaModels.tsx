@@ -1,12 +1,41 @@
-// src/core/hooks/useOllamaModels.js
+// src/core/hooks/useOllamaModels.ts
 import { useState, useEffect, useRef } from 'react';
 
-export function useOllamaModels() {
-  const [models, setModels] = useState([]); // Array of { model: "llama3", ... }
-  const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const fetchingRef = useRef(false);
-  const mountedRef = useRef(true);
+// Define interfaces for our data structures
+interface OllamaModel {
+  name: string;
+  model: string;
+  modified_at?: string;
+  size?: number;
+  digest?: string;
+  details?: {
+    parent_model?: string;
+    format?: string;
+    family?: string;
+    families?: string[];
+    parameter_size?: string;
+    quantization_level?: string;
+  };
+}
+
+interface ModelsResponse {
+  models?: OllamaModel[];
+  error?: string;
+}
+
+interface UseOllamaModelsReturn {
+  models: OllamaModel[];
+  error: string | null;
+  loading: boolean;
+  refreshModels: () => void;
+}
+
+export function useOllamaModels(): UseOllamaModelsReturn {
+  const [models, setModels] = useState<OllamaModel[]>([]); // Array of { model: "llama3", ... }
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const fetchingRef = useRef<boolean>(false);
+  const mountedRef = useRef<boolean>(true);
 
   const fetchModels = async () => {
     if (fetchingRef.current) return;
@@ -15,7 +44,7 @@ export function useOllamaModels() {
     console.log('[useOllamaModels] Starting to fetch models via Electron API...');
 
     try {
-      const result = await window.electronAPI.getModels();
+      const result: ModelsResponse = await window.electronAPI.getModels();
 
       if (!mountedRef.current) return;
 
@@ -29,7 +58,7 @@ export function useOllamaModels() {
       }
 
       // ✅ Normalize: Ollama uses `name`, we want `model` to match ModelSelector
-      const normalizedModels = result.models.map(m => ({
+      const normalizedModels: OllamaModel[] = result.models.map(m => ({
         model: m.name, // 👈 critical: ModelSelector expects `modelInfo.model`
         ...m           // 👈 keep all other properties (size, digest, etc.)
       }));
@@ -38,7 +67,7 @@ export function useOllamaModels() {
       setModels(normalizedModels);
       setError(null);
 
-    } catch (err) {
+    } catch (err: any) {
       console.error('[useOllamaModels] Error fetching models:', err);
       if (mountedRef.current) {
         setError(err.message || 'Unknown error fetching models.');
@@ -52,11 +81,11 @@ export function useOllamaModels() {
   };
 
   // ✅ Retry logic with normalization built-in
-  const fetchWithRetry = async (retries = 3) => {
+  const fetchWithRetry = async (retries: number = 3) => {
     for (let i = 0; i < retries; i++) {
       try {
         setLoading(true);
-        const result = await window.electronAPI.getModels();
+        const result: ModelsResponse = await window.electronAPI.getModels();
 
         if (!mountedRef.current) return;
 
@@ -68,7 +97,7 @@ export function useOllamaModels() {
           throw new Error('Invalid response format');
         }
 
-        const normalizedModels = result.models.map(m => ({
+        const normalizedModels: OllamaModel[] = result.models.map(m => ({
           model: m.name,
           ...m
         }));
@@ -79,7 +108,7 @@ export function useOllamaModels() {
         }
         break; // Success → break out of retry loop
 
-      } catch (err) {
+      } catch (err: any) {
         console.warn(`[useOllamaModels] Retry ${i + 1} failed:`, err.message || err);
         if (i === retries - 1 && mountedRef.current) {
           setError('Failed to fetch Ollama models after retries.');
@@ -96,7 +125,7 @@ export function useOllamaModels() {
   useEffect(() => {
     mountedRef.current = true;
 
-    // Only fetch if we don’t already have models and no error
+    // Only fetch if we don't already have models and no error
     if (models.length === 0 && !error) {
       fetchWithRetry();
     } else {

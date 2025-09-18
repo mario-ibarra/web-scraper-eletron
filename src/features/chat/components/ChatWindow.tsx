@@ -5,7 +5,7 @@ import ChatInput from '@shared/components/common/ChatInput';
 import TopBar from '@shared/components/layout/TopBar';
 import ChatMessage from '@shared/components/common/ChatMessage';
 import ChatInputToolbar from '@shared/components/common/ChatInputToolbar';
-import { useTextToSpeech } from '@core/hooks/useTextToSpeech';
+import { useTextToSpeech } from '@/core/hooks/useTextToSpeech';
 import { XCircleIcon } from '@heroicons/react/24/solid'; // For the remove image button
 
 // Define the structure of a message (adjust based on your actual data)

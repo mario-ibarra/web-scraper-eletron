@@ -1,9 +1,17 @@
+// src/core/hooks/useTextToSpeech.ts
 import { useState, useEffect, useCallback } from 'react';
 
-export const useTextToSpeech = () => {
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [voices, setVoices] = useState([]);
-  const [selectedVoice, setSelectedVoice] = useState(null);
+// Define interfaces for our data structures
+interface UseTextToSpeechReturn {
+  isSpeaking: boolean;
+  speak: (text: string) => void;
+  stop: () => void;
+}
+
+export const useTextToSpeech = (): UseTextToSpeechReturn => {
+  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoice, setSelectedVoice] = useState<SpeechSynthesisVoice | null>(null);
   const synth = window.speechSynthesis;
 
   // 1. Effect to load and select voices when they become available
@@ -19,7 +27,7 @@ export const useTextToSpeech = () => {
         availableVoices.find(v => v.name.includes('Female') && v.lang.startsWith('en')) ||
         availableVoices.find(v => v.lang.startsWith('en-US')); // Fallback to any US voice
 
-      setSelectedVoice(femaleVoice || availableVoices[0]);
+      setSelectedVoice(femaleVoice || availableVoices[0] || null);
     };
 
     // The 'voiceschanged' event fires when the voice list is ready
@@ -32,12 +40,12 @@ export const useTextToSpeech = () => {
   }, [synth]);
 
   // Helper function to clean the text before speaking
-  const sanitizeTextForSpeech = (text) => {
+  const sanitizeTextForSpeech = (text: string): string => {
     // Removes markdown characters like *, #, _, and trims whitespace
     return text.replace(/[*_#>]/g, '').trim();
   };
 
-  const speak = useCallback((text) => {
+  const speak = useCallback((text: string) => {
     if (synth.speaking || !text || !selectedVoice) {
       return;
     }

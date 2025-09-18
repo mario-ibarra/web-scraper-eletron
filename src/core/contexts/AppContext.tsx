@@ -1,6 +1,6 @@
 // src/core/contexts/AppContext.tsx
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { useLocalStorage } from '@core/hooks/useLocalStorage';
+import { useLocalStorage } from '@/core/hooks/useLocalStorage';
 import { v4 as uuidv4 } from 'uuid';
 import toast from 'react-hot-toast';
 

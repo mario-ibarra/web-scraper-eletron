@@ -1,9 +1,34 @@
-
+// src/core/utils/chatFormatters.ts
 import toast from 'react-hot-toast';
 import { jsPDF } from 'jspdf';
 
+// Define interfaces for our data structures
+interface Message {
+  role: string;
+  content: string;
+  images?: string[];
+}
 
-export const formatChatAsText = (chat) => {
+interface Chat {
+  id: string;
+  title: string;
+  messages: Message[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+interface SaveDialogOptions {
+  title?: string;
+  defaultPath?: string;
+  filters?: Array<{ name: string; extensions: string[] }>;
+}
+
+interface SaveDialogResult {
+  canceled: boolean;
+  filePath?: string;
+}
+
+export const formatChatAsText = (chat: Chat): string => {
   if (!chat || !chat.messages) return '';
   return chat.messages.map(msg => {
     const sender = msg.role === 'user' ? '👤 You' : '🤖 AI';
@@ -11,7 +36,7 @@ export const formatChatAsText = (chat) => {
   }).join('\n----------------------------------------\n');
 };
 
-export const formatChatAsMarkdown = (chat) => {
+export const formatChatAsMarkdown = (chat: Chat): string => {
   if (!chat || !chat.messages) return '';
   return chat.messages.map(msg => {
     const sender = msg.role === 'user' ? '**You**' : '**AI**';
@@ -19,7 +44,7 @@ export const formatChatAsMarkdown = (chat) => {
   }).join('\n___\n');
 };
 
-export const copyToClipboard = (text) => {
+export const copyToClipboard = (text: string): void => {
   if (!text) return;
   navigator.clipboard.writeText(text).then(() => {
     toast.success('Copied to clipboard!');
@@ -29,18 +54,20 @@ export const copyToClipboard = (text) => {
   });
 };
 
-export const saveFile = (content, filename, filters) => {
+export const saveFile = (content: string, filename: string, filters?: Array<{ name: string; extensions: string[] }>): void => {
   // Use Electron's native save dialog if available (in the main app)
   if (window.electronAPI?.showSaveDialog) {
-    window.electronAPI.showSaveDialog({
+    const options: SaveDialogOptions = {
       title: 'Save Chat As',
       defaultPath: filename,
       filters: filters || [{ name: 'All Files', extensions: ['*'] }]
-    }).then(result => {
+    };
+
+    window.electronAPI.showSaveDialog(options).then((result: SaveDialogResult) => {
       if (!result.canceled && result.filePath) {
         window.electronAPI.writeFile(result.filePath, content)
           .then(() => toast.success('File saved successfully!'))
-          .catch(err => toast.error(`Failed to save file: ${err.message}`));
+          .catch((err: Error) => toast.error(`Failed to save file: ${err.message}`));
       }
     });
   } else {
@@ -59,11 +86,10 @@ export const saveFile = (content, filename, filters) => {
   }
 };
 
-
 // -----------------------------------------------------------------------------
-// PDF export helper – the “new kid on the block”
+// PDF export helper – the "new kid on the block"
 // -----------------------------------------------------------------------------
-export const exportChatAsPDF = (chat) => {
+export const exportChatAsPDF = (chat: Chat): void => {
   const doc = new jsPDF({
     unit: 'pt',          // Points – default PDF units
     format: 'a4',        // Standard paper size
@@ -103,7 +129,7 @@ export const exportChatAsPDF = (chat) => {
     doc.setFontSize(bodyFontSize);
     doc.setFont('helvetica', 'normal');
     const split = doc.splitTextToSize(msg.content, maxTextWidth);
-    split.forEach((line) => {
+    split.forEach((line: string) => {
       // If the next line would overflow the page, add a new page
       if (y + lineHeight > pageHeight - margin) {
         doc.addPage();
@@ -135,6 +161,6 @@ export const exportChatAsPDF = (chat) => {
   // Show a toast so the user knows the file is ready
   toast.success('PDF created!');
 
-  // Trigger download – you can also send the Blob to Electron’s file API
+  // Trigger download – you can also send the Blob to Electron's file API
   doc.save(`${chat.title}.pdf`);
 };

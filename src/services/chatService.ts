@@ -1,9 +1,27 @@
-// src/services/chatService.js
+// src/services/chatService.ts
 
 const API_BASE_URL = 'http://127.0.0.1:5000';
-const activeStreams = {};
 
-async function readStream(chatId) {
+// Define interfaces for our data structures
+interface Message {
+  role: string;
+  content: string;
+  images?: string[];
+}
+
+interface StreamHandler {
+  reader: ReadableStreamDefaultReader<Uint8Array>;
+  onChunk: (chunk: string) => void;
+  onComplete: () => void;
+}
+
+interface ActiveStreams {
+  [key: string]: StreamHandler;
+}
+
+const activeStreams: ActiveStreams = {};
+
+async function readStream(chatId: string): Promise<void> {
   const stream = activeStreams[chatId];
   if (!stream) return;
   const decoder = new TextDecoder();
@@ -24,7 +42,13 @@ async function readStream(chatId) {
   }
 }
 
-export async function startChatStream(chatId, model, messages, onChunk, onComplete) {
+export async function startChatStream(
+  chatId: string,
+  model: string,
+  messages: Message[],
+  onChunk: (chunk: string) => void,
+  onComplete: () => void
+): Promise<void> {
   if (activeStreams[chatId]) {
     console.warn(`[ChatService] Stream for chat ${chatId} already active. Updating handlers.`);
     updateStreamHandlers(chatId, onChunk, onComplete);
@@ -49,7 +73,7 @@ export async function startChatStream(chatId, model, messages, onChunk, onComple
   }
 }
 
-export function stopChatStream(chatId) {
+export function stopChatStream(chatId: string): void {
   if (activeStreams[chatId]) {
     console.log(`[ChatService] Stopping stream for chat ${chatId}`);
     activeStreams[chatId].reader.cancel().catch(e => { }); // Cancel the reader
@@ -64,7 +88,7 @@ export function stopChatStream(chatId) {
  * @param {string} chatId
  * @returns {boolean}
  */
-export function isStreamActive(chatId) {
+export function isStreamActive(chatId: string): boolean {
   return !!activeStreams[chatId];
 }
 
@@ -75,10 +99,36 @@ export function isStreamActive(chatId) {
  * @param {function} onChunk
  * @param {function} onComplete
  */
-export function updateStreamHandlers(chatId, onChunk, onComplete) {
+export function updateStreamHandlers(
+  chatId: string,
+  onChunk: (chunk: string) => void,
+  onComplete: () => void
+): void {
   if (activeStreams[chatId]) {
     console.log(`[ChatService] Reattaching UI handlers for chat ${chatId}`);
     activeStreams[chatId].onChunk = onChunk;
     activeStreams[chatId].onComplete = onComplete;
   }
 }
+
+/**
+ * Fetches the list of available Ollama models from the backend.
+ * @returns {Promise<Array>} A promise that resolves to an array of model objects.
+ */
+export const getOllamaModels = async (): Promise<any> => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/models`);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to fetch models: ${response.status} ${errorText}`);
+    }
+
+    const data = await response.json();
+    return data;
+
+  } catch (error) {
+    console.error("Error in getOllamaModels service:", error);
+    throw error;
+  }
+};
