@@ -6,17 +6,15 @@ import TopBar from '@shared/components/layout/TopBar';
 import ChatMessage from '@shared/components/common/ChatMessage';
 import ChatInputToolbar from '@shared/components/common/ChatInputToolbar';
 import { useTextToSpeech } from '@/core/hooks/useTextToSpeech';
-import { XCircleIcon } from '@heroicons/react/24/solid'; // For the remove image button
+import { XCircleIcon } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
 
-// Define the structure of a message (adjust based on your actual data)
 interface Message {
   role: string;
   content: string;
   images?: string[];
 }
 
-// Define the structure of a chat
 interface Chat {
   id: string;
   title: string;
@@ -25,7 +23,6 @@ interface Chat {
   updatedAt?: string;
 }
 
-// Define component props
 interface ChatWindowProps {
   onNewChat?: () => void;
 }
@@ -33,19 +30,17 @@ interface ChatWindowProps {
 const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
   const { currentChat, handleSendMessage, isStreaming, handleStopStream } = useAppContext();
   const { isSpeaking, speak, stop } = useTextToSpeech();
-
-  // ✅ FIX: Create state to hold the image that is "staged" for the next message.
-  const [stagedImage, setStagedImage] = useState<string | null>(null); // Will be a Base64 Data URL
-
+  const [stagedImage, setStagedImage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // Scroll to bottom when messages change or streaming state changes
   useEffect(() => {
     scrollToBottom();
-  }, [currentChat?.messages, isStreaming]);
+  }, [currentChat?.messages?.length, isStreaming]);
 
   const lastAiMessageText = useMemo(() => {
     if (!currentChat?.messages) return null;
@@ -61,7 +56,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
     }
   };
 
-  // ✅ FIX: This function now ONLY stages the image, it does not send a message.
   const handleImageUpload = async () => {
     try {
       if (!window.electronAPI) {
@@ -75,21 +69,16 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
       }
     } catch (error) {
       console.error('Failed to upload image:', error);
-      toast.error('Failed to upload image')
+      toast.error('Failed to upload image');
     }
   };
 
-  // ✅ FIX: This new function is passed to ChatInput. It sends both the text and the staged image.
   const handleSubmitMessage = (text: string) => {
-    // Pass the text, and if a staged image exists, pass it in an array.
     handleSendMessage(text, stagedImage ? [stagedImage] : []);
-    // Clear the staged image after sending.
     setStagedImage(null);
   };
 
-  /* No chat selected → welcome screen */
   if (!currentChat) {
-    // ... (This part is unchanged)
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-400 bg-gray-900">
         <h1 className="text-2xl">Welcome to Your AI Assistant</h1>
@@ -111,9 +100,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
       <TopBar onOpenSettings={() => alert('Open Settings')} />
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {currentChat?.messages?.map((msg, index) => (
+        {currentChat.messages?.map((msg, index) => (
           <ChatMessage
-            key={`${currentChat.id}-${index}`}
+            key={`${currentChat.id}-${index}-${msg.content.length}`} // ✅ Better key to trigger re-renders
             role={msg.role}
             content={msg.content}
             images={msg.images}
@@ -131,7 +120,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
           showImageUpload={true}
         />
 
-        {/* ✅ FIX: Add a preview for the staged image. */}
         {stagedImage && (
           <div className="relative inline-block mb-2">
             <img src={stagedImage} alt="Staged upload" className="h-20 w-20 object-cover rounded-md" />
@@ -147,7 +135,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
 
         <ChatInput
           isThinking={isStreaming}
-          onSubmit={handleSubmitMessage} // Pass our new handler to the input
+          onSubmit={handleSubmitMessage}
           onStop={handleStopStream}
         />
       </div>

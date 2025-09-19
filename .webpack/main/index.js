@@ -10847,68 +10847,30 @@ module.exports = {
 
 /***/ }),
 
-/***/ "./src/ipcHandlers.js":
-/*!****************************!*\
-  !*** ./src/ipcHandlers.js ***!
-  \****************************/
+/***/ "./src/ipcHandlers/chatHandlers.js":
+/*!*****************************************!*\
+  !*** ./src/ipcHandlers/chatHandlers.js ***!
+  \*****************************************/
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
 function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
 function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
-function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
-function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
-function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
-function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-var _require = __webpack_require__(/*! axios */ "./node_modules/axios/dist/node/axios.cjs"),
-  axios = _require["default"];
+// src/ipcHandlers/chatHandlers.js
 var http = __webpack_require__(/*! http */ "http");
-var fs = __webpack_require__(/*! fs */ "fs");
-var mime = __webpack_require__(/*! mime-types */ "./node_modules/mime-types/index.js");
-
-// ✅ THE FIX: Corrected the typo in the IP address.
-var FLASK_BASE_URL = 'http://127.0.0.1:5000';
-
-// This is Ollama's actual, direct API endpoint
-var OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
-function registerIpcHandlers(ipcMain, dialog) {
-  console.log('[IPC] Registering all application IPC handlers...');
-  var currentRequest = null;
-
-  // --- Model Handler (Still uses Python - this is fine) ---
-  ipcMain.handle('get-models', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
-    var response, _t;
-    return _regenerator().w(function (_context) {
-      while (1) switch (_context.p = _context.n) {
-        case 0:
-          console.log('[IPC] Handling "get-models" request via Python backend...');
-          _context.p = 1;
-          _context.n = 2;
-          return axios.get("".concat(FLASK_BASE_URL, "/api/models"));
-        case 2:
-          response = _context.v;
-          return _context.a(2, response.data);
-        case 3:
-          _context.p = 3;
-          _t = _context.v;
-          console.error('[IPC] Error in "get-models":', _t.message);
-          return _context.a(2, {
-            error: "Failed to fetch models from the backend."
-          });
-      }
-    }, _callee, null, [[1, 3]]);
-  })));
-
-  // --- Chat Handler (Connects DIRECTLY to Ollama - This is correct and working) ---
-  ipcMain.on('ollama-stream', function (event, _ref2) {
-    var model = _ref2.model,
-      messages = _ref2.messages;
+var currentOllamaRequest = null;
+var currentLocalRequest = null;
+function register(ipcMain) {
+  // Ollama chat streaming (current implementation)
+  ipcMain.on('ollama-stream', function (event, _ref) {
+    var model = _ref.model,
+      messages = _ref.messages;
     console.log("[IPC] Handling \"ollama-stream\" for model: ".concat(model, " (CONNECTING DIRECTLY TO OLLAMA)"));
-    if (currentRequest) {
-      currentRequest.destroy();
+    if (currentOllamaRequest) {
+      currentOllamaRequest.destroy();
     }
 
-    // Clean the image data right here in JavaScript
+    // Clean the image data
     var _iterator = _createForOfIteratorHelper(messages),
       _step;
     try {
@@ -10935,18 +10897,14 @@ function registerIpcHandlers(ipcMain, dialog) {
     var options = {
       hostname: '127.0.0.1',
       port: 11434,
-      // Ollama's default port
       path: '/api/chat',
-      // Ollama's chat endpoint
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Content-Length': Buffer.byteLength(postData)
       }
     };
-
-    // Make the request directly to Ollama
-    currentRequest = http.request(options, function (res) {
+    currentOllamaRequest = http.request(options, function (res) {
       res.on('data', function (chunk) {
         var chunkStr = chunk.toString();
         var jsonLines = chunkStr.split('\n').filter(function (line) {
@@ -10967,7 +10925,7 @@ function registerIpcHandlers(ipcMain, dialog) {
               if (parsed.done) {
                 console.log('[IPC] Ollama stream finished.');
                 event.sender.send('ollama-stream-end');
-                currentRequest = null;
+                currentOllamaRequest = null;
               }
             } catch (e) {
               console.error('[IPC] Error parsing JSON chunk from Ollama:', e, 'Chunk was:', line);
@@ -10980,41 +10938,154 @@ function registerIpcHandlers(ipcMain, dialog) {
         }
       });
       res.on('end', function () {
-        if (currentRequest) {
+        if (currentOllamaRequest) {
           console.log('[IPC] Ollama stream connection closed.');
           event.sender.send('ollama-stream-end');
-          currentRequest = null;
+          currentOllamaRequest = null;
         }
       });
     });
-    currentRequest.on('error', function (e) {
+    currentOllamaRequest.on('error', function (e) {
       console.error("[IPC] Direct Ollama Request Error: ".concat(e.message));
       event.sender.send('ollama-stream-error', {
         error: "Could not connect to Ollama: ".concat(e.message)
       });
-      currentRequest = null;
+      currentOllamaRequest = null;
     });
-    currentRequest.write(postData);
-    currentRequest.end();
+    currentOllamaRequest.write(postData);
+    currentOllamaRequest.end();
   });
-
-  // This stop handler is correct.
   ipcMain.on('ollama-stream-stop', function () {
-    if (currentRequest) {
+    if (currentOllamaRequest) {
       console.log('[IPC] Aborting direct Ollama stream request...');
-      currentRequest.destroy();
-      currentRequest = null;
+      currentOllamaRequest.destroy();
+      currentOllamaRequest = null;
     }
   });
 
-  // --- All other handlers are unchanged and correct ---
+  // Local model streaming
+  ipcMain.on('local-stream', function (event, _ref2) {
+    var model = _ref2.model,
+      messages = _ref2.messages;
+    console.log("[IPC] Handling \"local-stream\" for model: ".concat(model));
+    if (currentLocalRequest) {
+      currentLocalRequest.destroy();
+    }
+    var payload = {
+      model: model,
+      messages: messages,
+      stream: true
+    };
+    var postData = JSON.stringify(payload);
+    var options = {
+      hostname: '127.0.0.1',
+      port: 5000,
+      path: '/api/local/chat/stream',
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(postData)
+      }
+    };
+    currentLocalRequest = http.request(options, function (res) {
+      res.on('data', function (chunk) {
+        var chunkStr = chunk.toString();
+        var jsonLines = chunkStr.split('\n').filter(function (line) {
+          return line.trim() !== '';
+        });
+        var _iterator3 = _createForOfIteratorHelper(jsonLines),
+          _step3;
+        try {
+          for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
+            var line = _step3.value;
+            try {
+              var parsed = JSON.parse(line);
+              if (parsed.content) {
+                event.sender.send('local-stream-chunk', {
+                  content: parsed.content
+                });
+              }
+              if (parsed.done || parsed.error) {
+                if (parsed.error) {
+                  event.sender.send('local-stream-error', {
+                    error: parsed.error
+                  });
+                } else {
+                  console.log('[IPC] Local stream finished.');
+                  event.sender.send('local-stream-end');
+                }
+                currentLocalRequest = null;
+              }
+            } catch (e) {
+              console.error('[IPC] Error parsing JSON chunk from local inference:', e, 'Chunk was:', line);
+            }
+          }
+        } catch (err) {
+          _iterator3.e(err);
+        } finally {
+          _iterator3.f();
+        }
+      });
+      res.on('end', function () {
+        if (currentLocalRequest) {
+          console.log('[IPC] Local stream connection closed.');
+          event.sender.send('local-stream-end');
+          currentLocalRequest = null;
+        }
+      });
+    });
+    currentLocalRequest.on('error', function (e) {
+      console.error("[IPC] Local inference Request Error: ".concat(e.message));
+      event.sender.send('local-stream-error', {
+        error: "Local inference error: ".concat(e.message)
+      });
+      currentLocalRequest = null;
+    });
+    currentLocalRequest.write(postData);
+    currentLocalRequest.end();
+  });
+  ipcMain.on('local-stream-stop', function () {
+    if (currentLocalRequest) {
+      console.log('[IPC] Aborting local stream request...');
+      currentLocalRequest.destroy();
+      currentLocalRequest = null;
+    }
+  });
+
+  // Add listener registration methods
+  ipcMain.on('register-local-stream-listeners', function (event) {
+    console.log('[IPC] Registering local stream listeners');
+    // These are just placeholders - the actual listeners are registered above
+    event.sender.send('local-stream-listeners-registered');
+  });
+}
+module.exports = {
+  register: register
+};
+
+/***/ }),
+
+/***/ "./src/ipcHandlers/fileHandlers.js":
+/*!*****************************************!*\
+  !*** ./src/ipcHandlers/fileHandlers.js ***!
+  \*****************************************/
+/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
+
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+// src/ipcHandlers/fileHandlers.js
+var fs = __webpack_require__(/*! fs */ "fs");
+var mime = __webpack_require__(/*! mime-types */ "./node_modules/mime-types/index.js");
+function register(ipcMain, dialog) {
   ipcMain.handle('dialog:open-image', /*#__PURE__*/function () {
-    var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(event) {
-      var _yield$dialog$showOpe, canceled, filePaths, imagePath, data, base64, mimeType, _t2;
-      return _regenerator().w(function (_context2) {
-        while (1) switch (_context2.p = _context2.n) {
+    var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(event) {
+      var _yield$dialog$showOpe, canceled, filePaths, imagePath, data, base64, mimeType, _t;
+      return _regenerator().w(function (_context) {
+        while (1) switch (_context.p = _context.n) {
           case 0:
-            _context2.n = 1;
+            _context.n = 1;
             return dialog.showOpenDialog({
               properties: ['openFile'],
               filters: [{
@@ -11023,19 +11094,19 @@ function registerIpcHandlers(ipcMain, dialog) {
               }]
             });
           case 1:
-            _yield$dialog$showOpe = _context2.v;
+            _yield$dialog$showOpe = _context.v;
             canceled = _yield$dialog$showOpe.canceled;
             filePaths = _yield$dialog$showOpe.filePaths;
             if (!(!canceled && filePaths.length > 0)) {
-              _context2.n = 4;
+              _context.n = 4;
               break;
             }
-            _context2.p = 2;
+            _context.p = 2;
             imagePath = filePaths[0];
             data = fs.readFileSync(imagePath);
             base64 = data.toString('base64');
             mimeType = mime.lookup(imagePath) || 'application/octet-stream';
-            return _context2.a(2, {
+            return _context.a(2, {
               canceled: false,
               file: {
                 path: imagePath,
@@ -11044,69 +11115,255 @@ function registerIpcHandlers(ipcMain, dialog) {
               }
             });
           case 3:
-            _context2.p = 3;
-            _t2 = _context2.v;
-            console.error('Failed to read image file:', _t2);
-            return _context2.a(2, {
+            _context.p = 3;
+            _t = _context.v;
+            console.error('Failed to read image file:', _t);
+            return _context.a(2, {
               canceled: true,
-              error: _t2.message
+              error: _t.message
             });
           case 4:
-            return _context2.a(2, {
+            return _context.a(2, {
               canceled: true,
               filePaths: []
             });
         }
-      }, _callee2, null, [[2, 3]]);
+      }, _callee, null, [[2, 3]]);
     }));
     return function (_x) {
-      return _ref3.apply(this, arguments);
+      return _ref.apply(this, arguments);
     };
   }());
   ipcMain.handle('dialog:save', /*#__PURE__*/function () {
-    var _ref4 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(event, options) {
-      return _regenerator().w(function (_context3) {
-        while (1) switch (_context3.n) {
+    var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(event, options) {
+      return _regenerator().w(function (_context2) {
+        while (1) switch (_context2.n) {
           case 0:
-            _context3.n = 1;
+            _context2.n = 1;
             return dialog.showSaveDialog(options);
           case 1:
-            return _context3.a(2, _context3.v);
+            return _context2.a(2, _context2.v);
         }
-      }, _callee3);
+      }, _callee2);
     }));
     return function (_x2, _x3) {
-      return _ref4.apply(this, arguments);
+      return _ref2.apply(this, arguments);
     };
   }());
   ipcMain.handle('file:write', /*#__PURE__*/function () {
-    var _ref5 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(event, filePath, content) {
-      var _t3;
-      return _regenerator().w(function (_context4) {
-        while (1) switch (_context4.p = _context4.n) {
+    var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(event, filePath, content) {
+      var _t2;
+      return _regenerator().w(function (_context3) {
+        while (1) switch (_context3.p = _context3.n) {
           case 0:
-            _context4.p = 0;
+            _context3.p = 0;
             fs.writeFileSync(filePath, content, 'utf-8');
-            return _context4.a(2, {
+            return _context3.a(2, {
               success: true
             });
           case 1:
-            _context4.p = 1;
-            _t3 = _context4.v;
-            return _context4.a(2, {
+            _context3.p = 1;
+            _t2 = _context3.v;
+            return _context3.a(2, {
               success: false,
-              error: _t3.message
+              error: _t2.message
             });
         }
-      }, _callee4, null, [[0, 1]]);
+      }, _callee3, null, [[0, 1]]);
     }));
     return function (_x4, _x5, _x6) {
-      return _ref5.apply(this, arguments);
+      return _ref3.apply(this, arguments);
     };
   }());
 }
 module.exports = {
+  register: register
+};
+
+/***/ }),
+
+/***/ "./src/ipcHandlers/index.js":
+/*!**********************************!*\
+  !*** ./src/ipcHandlers/index.js ***!
+  \**********************************/
+/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
+
+// src/ipcHandlers/index.js
+var modelHandlers = __webpack_require__(/*! ./modelHandlers */ "./src/ipcHandlers/modelHandlers.js");
+var chatHandlers = __webpack_require__(/*! ./chatHandlers */ "./src/ipcHandlers/chatHandlers.js");
+var fileHandlers = __webpack_require__(/*! ./fileHandlers */ "./src/ipcHandlers/fileHandlers.js");
+function registerIpcHandlers(ipcMain, dialog) {
+  console.log('[IPC] Registering all application IPC handlers...');
+
+  // Register all handler modules
+  modelHandlers.register(ipcMain);
+  chatHandlers.register(ipcMain, dialog);
+  fileHandlers.register(ipcMain, dialog);
+}
+module.exports = {
   registerIpcHandlers: registerIpcHandlers
+};
+
+/***/ }),
+
+/***/ "./src/ipcHandlers/modelHandlers.js":
+/*!******************************************!*\
+  !*** ./src/ipcHandlers/modelHandlers.js ***!
+  \******************************************/
+/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
+
+function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
+function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
+function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
+function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
+function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
+function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
+function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
+function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
+function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
+// src/ipcHandlers/modelHandlers.js
+var axios = __webpack_require__(/*! axios */ "./node_modules/axios/dist/node/axios.cjs");
+var FLASK_BASE_URL = 'http://127.0.0.1:5000';
+var OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
+function register(ipcMain) {
+  // Ollama model listing (current implementation)
+  ipcMain.handle('get-models', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
+    var response, models, _t;
+    return _regenerator().w(function (_context) {
+      while (1) switch (_context.p = _context.n) {
+        case 0:
+          console.log('[IPC] Handling "get-models" request via Ollama...');
+          _context.p = 1;
+          _context.n = 2;
+          return axios.get("".concat(OLLAMA_BASE_URL, "/api/tags"), {
+            timeout: 5000
+          });
+        case 2:
+          response = _context.v;
+          models = response.data.models.map(function (model) {
+            return {
+              model: model.name,
+              name: model.name,
+              modified_at: model.modified_at,
+              size: model.size,
+              digest: model.digest,
+              details: model.details || {},
+              source: 'ollama'
+            };
+          });
+          return _context.a(2, {
+            models: models
+          });
+        case 3:
+          _context.p = 3;
+          _t = _context.v;
+          console.error('[IPC] Error in "get-models":', _t.message);
+          return _context.a(2, {
+            error: "Failed to fetch models from Ollama."
+          });
+      }
+    }, _callee, null, [[1, 3]]);
+  })));
+
+  // Local model management handlers
+  ipcMain.handle('getLocalModels', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
+    var response, models, _t2;
+    return _regenerator().w(function (_context2) {
+      while (1) switch (_context2.p = _context2.n) {
+        case 0:
+          console.log('[IPC] Handling "getLocalModels" request...');
+          _context2.p = 1;
+          _context2.n = 2;
+          return axios.get("".concat(FLASK_BASE_URL, "/health"), {
+            timeout: 2000
+          });
+        case 2:
+          _context2.n = 3;
+          return axios.get("".concat(FLASK_BASE_URL, "/api/local/models"), {
+            timeout: 5000
+          });
+        case 3:
+          response = _context2.v;
+          models = response.data.models.map(function (model) {
+            return _objectSpread(_objectSpread({}, model), {}, {
+              source: 'local'
+            });
+          });
+          return _context2.a(2, {
+            models: models
+          });
+        case 4:
+          _context2.p = 4;
+          _t2 = _context2.v;
+          console.error('[IPC] Error in "getLocalModels":', _t2.message);
+          // Return empty models array instead of error to prevent infinite retries
+          return _context2.a(2, {
+            models: []
+          });
+      }
+    }, _callee2, null, [[1, 4]]);
+  })));
+
+  // Add placeholder handlers for model management (to be implemented later)
+  ipcMain.handle('getModelMetadata', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.n) {
+        case 0:
+          return _context3.a(2, {});
+      }
+    }, _callee3);
+  })));
+  ipcMain.handle('downloadModel', /*#__PURE__*/function () {
+    var _ref4 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(event, modelId) {
+      return _regenerator().w(function (_context4) {
+        while (1) switch (_context4.n) {
+          case 0:
+            return _context4.a(2, {
+              success: false,
+              error: 'Not implemented yet'
+            });
+        }
+      }, _callee4);
+    }));
+    return function (_x, _x2) {
+      return _ref4.apply(this, arguments);
+    };
+  }());
+  ipcMain.handle('deleteModel', /*#__PURE__*/function () {
+    var _ref5 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5(event, modelId) {
+      return _regenerator().w(function (_context5) {
+        while (1) switch (_context5.n) {
+          case 0:
+            return _context5.a(2, {
+              success: false,
+              error: 'Not implemented yet'
+            });
+        }
+      }, _callee5);
+    }));
+    return function (_x3, _x4) {
+      return _ref5.apply(this, arguments);
+    };
+  }());
+  ipcMain.handle('setActiveModel', /*#__PURE__*/function () {
+    var _ref6 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6(event, modelId) {
+      return _regenerator().w(function (_context6) {
+        while (1) switch (_context6.n) {
+          case 0:
+            return _context6.a(2, {
+              success: true
+            });
+        }
+      }, _callee6);
+    }));
+    return function (_x5, _x6) {
+      return _ref6.apply(this, arguments);
+    };
+  }());
+}
+module.exports = {
+  register: register
 };
 
 /***/ }),
@@ -11324,7 +11581,7 @@ function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present,
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-// src/main.js
+// src/main.js (updated)
 var _require = __webpack_require__(/*! electron */ "electron"),
   app = _require.app,
   BrowserWindow = _require.BrowserWindow,
@@ -11336,7 +11593,7 @@ var path = __webpack_require__(/*! path */ "path");
 var _require2 = __webpack_require__(/*! child_process */ "child_process"),
   spawn = _require2.spawn;
 var fs = __webpack_require__(/*! fs */ "fs");
-var _require3 = __webpack_require__(/*! ./ipcHandlers */ "./src/ipcHandlers.js"),
+var _require3 = __webpack_require__(/*! ./ipcHandlers */ "./src/ipcHandlers/index.js"),
   registerIpcHandlers = _require3.registerIpcHandlers;
 var isDev = !app.isPackaged;
 if (__webpack_require__(/*! electron-squirrel-startup */ "./node_modules/electron-squirrel-startup/index.js")) {
@@ -11349,10 +11606,8 @@ nativeTheme.themeSource = 'dark';
 
 function getBackendPath() {
   if (isDev) {
-    // Development: backend is in the project root (not in .webpack)
     return path.join(__dirname, '..', '..', 'backend');
   } else {
-    // Packaged: backend is in resources
     return path.join(process.resourcesPath, 'backend');
   }
 }
@@ -11361,11 +11616,8 @@ function getPythonPath() {
   var venvPath = path.join(backendPath, '.venv');
   console.log("[Electron] Checking for virtual environment at: ".concat(venvPath));
   try {
-    // Check if backend directory exists
     fs.accessSync(backendPath);
     console.log("[Electron] Backend directory found at: ".concat(backendPath));
-
-    // Check if venv exists
     fs.accessSync(venvPath);
     console.log('[Electron] Virtual environment found.');
     var pythonExe = process.platform === 'win32' ? path.join(venvPath, 'Scripts', 'python.exe') : path.join(venvPath, 'bin', 'python');

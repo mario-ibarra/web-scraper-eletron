@@ -1,4 +1,4 @@
-// src/main.js
+// src/main.js (updated)
 const { app, BrowserWindow, ipcMain, nativeTheme, dialog, Menu } = require('electron');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -19,10 +19,8 @@ nativeTheme.themeSource = 'dark';
 
 function getBackendPath() {
   if (isDev) {
-    // Development: backend is in the project root (not in .webpack)
     return path.join(__dirname, '..', '..', 'backend');
   } else {
-    // Packaged: backend is in resources
     return path.join(process.resourcesPath, 'backend');
   }
 }
@@ -34,11 +32,9 @@ function getPythonPath() {
   console.log(`[Electron] Checking for virtual environment at: ${venvPath}`);
 
   try {
-    // Check if backend directory exists
     fs.accessSync(backendPath);
     console.log(`[Electron] Backend directory found at: ${backendPath}`);
 
-    // Check if venv exists
     fs.accessSync(venvPath);
     console.log('[Electron] Virtual environment found.');
 
@@ -75,7 +71,6 @@ function getScriptPath() {
 
   return scriptPath;
 }
-
 
 function startPythonBackend() {
   return new Promise((resolve, reject) => {

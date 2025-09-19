@@ -6,8 +6,8 @@ module.exports = {
     asar: true,
     icon: path.resolve(__dirname, 'src/assets/app-icon'),
     extraResource: [
-      path.resolve(__dirname, 'backend') // Use absolute path
-    ],
+      path.resolve(__dirname, 'backend'),
+      './public/models'] 
   },
   rebuildConfig: {},
   makers: [
