@@ -7,6 +7,7 @@ import ChatMessage from '@shared/components/common/ChatMessage';
 import ChatInputToolbar from '@shared/components/common/ChatInputToolbar';
 import { useTextToSpeech } from '@/core/hooks/useTextToSpeech';
 import { XCircleIcon } from '@heroicons/react/24/solid'; // For the remove image button
+import toast from 'react-hot-toast';
 
 // Define the structure of a message (adjust based on your actual data)
 interface Message {
@@ -62,13 +63,19 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
 
   // ✅ FIX: This function now ONLY stages the image, it does not send a message.
   const handleImageUpload = async () => {
-    if (window.electronAPI) {
+    try {
+      if (!window.electronAPI) {
+        throw new Error('Image upload is not supported in this environment');
+      }
       const result = await window.electronAPI.openImageDialog();
       if (!result.canceled && result.file) {
         const { base64, mimeType } = result.file;
         const imageSrc = `data:${mimeType};base64,${base64}`;
-        setStagedImage(imageSrc); // Put the image into our staging state
+        setStagedImage(imageSrc);
       }
+    } catch (error) {
+      console.error('Failed to upload image:', error);
+      toast.error('Failed to upload image')
     }
   };
 
