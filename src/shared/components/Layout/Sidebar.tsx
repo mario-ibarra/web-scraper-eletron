@@ -1,4 +1,3 @@
-// src/components/sidebar/Sidebar.tsx
 import React from 'react';
 import {
   PencilSquareIcon,
@@ -9,41 +8,27 @@ import {
   CogIcon,
   ArrowsPointingOutIcon,
 } from '@heroicons/react/24/outline';
-
-// Define message structure
-interface Message {
-  role: string;
-  content: string;
-  images?: string[];
-}
-
-// Define chat structure
-interface Chat {
-  id: string;
-  title: string;
-  messages: Message[];
-  createdAt?: string;
-  updatedAt?: string;
-}
+import { useAppContext } from '@core/contexts/AppContext';
 
 // Define component props
 interface SidebarProps {
-  chats: Chat[];
   onNewChat: () => void;
   onNavigate: (view: string) => void;
   onOpenSettings: () => void;
-  activeChat: Chat | null;
-  onSelectChat: (id: string) => void;
+  onToggle: () => void;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({
-  chats,
   onNewChat,
   onNavigate,
   onOpenSettings,
-  activeChat,
-  onSelectChat,
+  onToggle,
 }) => {
+  const { chats, currentChatId, onSelectChat } = useAppContext();
+
+  // Get current chat directly from context
+  const currentChat = chats.find(chat => chat.id === currentChatId) || null;
+
   return (
     <div className="flex flex-col h-full w-72 bg-gray-800 text-gray-300 p-3">
       {/* New Chat Button */}
@@ -62,15 +47,15 @@ const Sidebar: React.FC<SidebarProps> = ({
         <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 mb-2">
           Current Conversation
         </h3>
-        {activeChat ? (
+        {currentChat ? (
           <div
             className="p-2 mb-1 rounded cursor-pointer bg-gray-600 border-l-4 border-blue-400 pl-3 truncate"
-            onClick={() => activeChat.id && onSelectChat(activeChat.id)}
-            title={activeChat.title}
+            onClick={() => currentChat.id && onSelectChat(currentChat.id)}
+            title={currentChat.title}
           >
-            {activeChat.title === 'New Chat' && activeChat.messages && activeChat.messages.length === 0
+            {currentChat.title === 'New Chat' && currentChat.messages && currentChat.messages.length === 0
               ? <span className="italic text-gray-400">Waiting for first message...</span>
-              : activeChat.title
+              : <span>{currentChat.title}</span>
             }
           </div>
         ) : (

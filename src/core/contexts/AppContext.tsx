@@ -1,9 +1,8 @@
-// src/core/contexts/AppContext.tsx
-import React, { createContext, useContext, ReactNode } from 'react';
+// src/core/contexts/AppContext.tsx (Updated)
+import React, { createContext, useContext, ReactNode, useCallback } from 'react';
 import { useChatState } from './chatContext';
 import { useModelState } from './modelContext';
 import { useStreamHandlers } from './streamContext';
-import toast from 'react-hot-toast';
 
 export interface Message {
   role: string;
@@ -17,6 +16,7 @@ export interface Chat {
   messages: Message[];
   createdAt: string;
   updatedAt: string;
+  tokenCount?: number;
 }
 
 export interface Model {
@@ -51,7 +51,8 @@ interface AppContextValue {
   handleDeleteChat: (id: string) => void;
   handleRenameChat: (id: string, newTitle: string) => void;
   handleSendMessage: (userMessage: string, images?: string[]) => void;
-  tokenCount: number;
+  getCurrentChatTokenCount: () => number;
+  updateCurrentChatTokenCount: (count: number) => void;
   resetTokenCount: () => void;
   isStreaming: boolean;
   handleStopStream: () => void;
@@ -87,7 +88,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const {
     chats,
     currentChatId,
-    tokenCount,
     isStreaming,
     resetTokenCount,
     handleSelectChat,
@@ -96,7 +96,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     handleRenameChat,
     updateChatMessages,
     setChats,
-    setIsStreaming
+    setIsStreaming,
+    updateChatTokenCount,
+    updateChatTitle, // Added this
   } = chatState;
 
   const {
@@ -109,12 +111,33 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     refreshModels
   } = modelState;
 
+  // ✅ Fixed: Properly get current chat token count by reading from the actual chat object
+  const getCurrentChatTokenCount = (): number => {
+    if (!currentChatId) return 0;
+
+    // Read directly from the chats array to get the most current value
+    const currentChat = chats.find(c => c.id === currentChatId);
+    const count = currentChat?.tokenCount || 0;
+
+    console.log('[AppContext] Getting token count for chat', currentChatId, ':', count, 'from chat:', currentChat);
+    return count;
+  };
+
+  // ✅ Fixed: Properly update current chat token count
+  const updateCurrentChatTokenCount = (count: number) => {
+    if (currentChatId) {
+      console.log('[AppContext] Updating token count for chat', currentChatId, 'to:', count);
+      updateChatTokenCount(currentChatId, count);
+    }
+  };
+
+  // ✅ Fixed: Stream handlers with proper token counting
   useStreamHandlers(
     modelSource,
     isStreaming,
     setIsStreaming,
-    chatState.setTokenCount,
-    updateChatMessages, // ✅ Pass the improved update function
+    updateCurrentChatTokenCount,
+    updateChatMessages,
     currentChatId
   );
 
@@ -123,28 +146,31 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       console.error('Send message blocked:', { currentChatId, isStreaming, selectedModel });
       return;
     }
+    console.log('[AppContext] Sending message:', userMessage);
+
     setIsStreaming(true);
     resetTokenCount();
 
     const userMsg: Message = { role: 'user', content: userMessage, images: images };
     const assistantMsg: Message = { role: 'assistant', content: '' };
 
-    // ✅ Improved message handling
+    // ✅ Fixed: Check if this is truly the first user message
+    const currentChat = chats.find(c => c.id === currentChatId);
+    const hasMessages = currentChat?.messages && currentChat.messages.length > 0;
+    const isFirstMessage = !hasMessages;
+    const newTitle = isFirstMessage ? userMessage.substring(0, 40) : null;
+
+    console.log('[AppContext] Is first message:', isFirstMessage, 'Has messages:', hasMessages, 'New title:', newTitle);
+
+    // Update chat title FIRST if needed
+    if (newTitle) {
+      console.log('[AppContext] Setting chat title for:', currentChatId, 'to:', newTitle);
+      updateChatTitle(currentChatId, newTitle); // Use the updated function
+    }
+
+    // Then update messages
     updateChatMessages(currentChatId, (prevMessages) => {
-      const needsTitle = prevMessages.length === 0;
-      const newTitle = needsTitle ? userMessage.substring(0, 40) : null;
-
       const updatedMessages = [...prevMessages, userMsg, assistantMsg];
-
-      // Update chat title if needed
-      if (newTitle) {
-        setChats(prevChats =>
-          prevChats.map(chat =>
-            chat.id === currentChatId ? { ...chat, title: newTitle } : chat
-          )
-        );
-      }
-
       return updatedMessages;
     });
 
@@ -176,7 +202,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     handleDeleteChat,
     handleRenameChat,
     handleSendMessage,
-    tokenCount,
+    getCurrentChatTokenCount,
+    updateCurrentChatTokenCount,
     resetTokenCount,
     isStreaming,
     handleStopStream,

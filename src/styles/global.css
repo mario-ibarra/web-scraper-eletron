@@ -45,3 +45,13 @@
 ::-webkit-scrollbar-thumb:hover {
   background-color: #555;
 }
+
+/* Add to your global CSS */
+.settings-sidebar {
+  transition: transform 0.3s ease-in-out;
+}
+
+.settings-sidebar-enter {
+  transform: translateX(100%);
+}
+

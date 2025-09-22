@@ -1,20 +1,19 @@
 // src/shared/components/layout/MainContent.tsx
-
 import React from 'react';
 import ModelSelector from '@shared/components/common/ModelSelector';
 import ErrorBoundary from '@shared/components/common/ErrorBoundary';
 
-// Define the shape of a chat object (adjust based on your actual chat structure)
 interface Chat {
+  id: string;
   title: string;
-  // Add other properties if your chat objects have them
-  id?: string;
-  messages?: any[];
+  messages: any[];
+  createdAt?: string;
+  updatedAt?: string;
+  tokenCount?: number;
 }
 
-// Define component props
 interface MainContentProps {
-  models: any[]; // You can make this more specific later
+  models: any[];
   selectedModel: string;
   setSelectedModel: (model: string) => void;
   activeChat: Chat | null;
@@ -23,7 +22,6 @@ interface MainContentProps {
   loading?: boolean;
 }
 
-// ✅ Accept `loading` as a prop
 const MainContent: React.FC<MainContentProps> = ({
   models,
   selectedModel,
@@ -31,11 +29,11 @@ const MainContent: React.FC<MainContentProps> = ({
   activeChat,
   children,
   error = null,
-  loading = false // 👈 Add this line
+  loading = false
 }) => {
   return (
-    <div className="flex-1 flex flex-col">
-      {/* HEADER AREA */}
+    <div className="flex-1 flex flex-col h-full">
+      {/* HEADER AREA - This can be optional or moved to TopBar */}
       <header className="flex-shrink-0 flex items-center justify-between p-4 bg-gray-800 border-b border-gray-700">
         <h1 className="text-lg font-semibold truncate">
           {activeChat ? activeChat.title : 'Welcome'}
@@ -47,13 +45,15 @@ const MainContent: React.FC<MainContentProps> = ({
             onModelChange={setSelectedModel}
             models={models}
             error={error}
-            disabled={loading} // ✅ Now safe — `loading` is defined
+            disabled={loading}
           />
         </ErrorBoundary>
       </header>
 
-      {/* RENDER THE ACTIVE VIEW (ChatWindow, Settings, etc.) */}
-      {children}
+      {/* RENDER THE ACTIVE VIEW */}
+      <div className="flex-1 overflow-auto">
+        {children}
+      </div>
     </div>
   );
 };

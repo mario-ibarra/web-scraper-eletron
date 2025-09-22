@@ -2,8 +2,12 @@
 import React, { useState } from 'react';
 import { useAppContext } from '@core/contexts/AppContext';
 
-// Import all the necessary components
+// Import layout components
 import Sidebar from './Sidebar';
+import TopBar from './TopBar';
+import SettingsSidebarRight from './SettingsSidebarRight';
+
+// Import feature views
 import ChatWindow from '@features/chat/components/ChatWindow';
 import ChatHistoryWindow from '@shared/components/common/ChatHistoryWindow';
 import DocumentView from '@features/documents/DocumentView';
@@ -11,27 +15,12 @@ import VideoView from '@features/videos/VideoView';
 import AgentView from '@features/agents/AgentView';
 import MLView from '@features/ml/MLView';
 
-// Define message structure
-interface Message {
-  role: string;
-  content: string;
-  images?: string[];
-}
-
-// Define chat structure
-interface Chat {
-  id: string;
-  title: string;
-  messages: Message[];
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-// Define component props
 interface AppLayoutProps { }
 
 const AppLayout: React.FC<AppLayoutProps> = () => {
   const [activeView, setActiveView] = useState<'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml'>('chat');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true); // 👈 Add this
 
   const {
     chats,
@@ -43,32 +32,32 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
     handleDeleteChat
   } = useAppContext();
 
-
   // --- DERIVED HANDLERS ---
-  // These functions combine context logic with local state changes.
-
-  // For the "New Chat" button
   const createNewChatAndSwitchView = () => {
     handleNewChat();
     setActiveView('chat');
   };
 
-  // For selecting an existing chat from the history
   const selectChatAndSwitchView = (id: string) => {
     onSelectChat(id);
     setActiveView('chat');
   };
 
-  // For navigating to non-chat views like "Documents"
   const handleNavigate = (view: 'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml') => {
     setActiveView(view);
   };
 
-  // Helper function to render the correct view in the main content area
+  const toggleSettings = () => {
+    setIsSettingsOpen(!isSettingsOpen);
+  };
+
+  const toggleSidebar = () => { // 👈 Add this function
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
   const renderActiveView = () => {
     switch (activeView) {
       case 'chat':
-        // The key prop is essential for resetting the ChatWindow's state when the chat ID changes.
         return <ChatWindow key={currentChatId} onNewChat={createNewChatAndSwitchView} />;
       case 'history':
         return <ChatHistoryWindow
@@ -84,26 +73,43 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
       case 'ml':
         return <MLView />;
       default:
-        // Default to the chat view if something goes wrong
         return <ChatWindow key={currentChatId} onNewChat={createNewChatAndSwitchView} />;
     }
   };
 
   return (
     <div className="flex h-screen w-screen bg-gray-900 text-white overflow-hidden">
-      <Sidebar
-        chats={chats}
-        onNewChat={createNewChatAndSwitchView}
-        onSelectChat={selectChatAndSwitchView}
-        onNavigate={handleNavigate}
-        // Pass state down for UI purposes (e.g., highlighting the active chat)
-        activeChat={currentChat}
-        // Placeholder for settings
-        onOpenSettings={() => alert('Settings clicked!')}
+      {/* Sidebar with toggle */}
+      {isSidebarOpen && ( // 👈 Add conditional rendering
+        <Sidebar
+          chats={chats}
+          onNewChat={createNewChatAndSwitchView}
+          onSelectChat={selectChatAndSwitchView}
+          onNavigate={handleNavigate}
+          activeChat={currentChat}
+          onOpenSettings={toggleSettings}
+        />
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col">
+        {/* TopBar with sidebar toggle */}
+        <TopBar
+          onOpenSettings={toggleSettings}
+          onToggleSidebar={toggleSidebar} // 👈 Pass the toggle function
+        />
+
+        {/* Main Content */}
+        <main className="flex-1 overflow-hidden">
+          {renderActiveView()}
+        </main>
+      </div>
+
+      {/* Settings Sidebar */}
+      <SettingsSidebarRight
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
       />
-      <main className="flex-1 h-full min-w-0">
-        {renderActiveView()}
-      </main>
     </div>
   );
 };

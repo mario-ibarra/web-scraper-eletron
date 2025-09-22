@@ -1,10 +1,10 @@
 // src/features/chat/components/ChatWindow.tsx
-import React, { useEffect, useRef, useMemo, useState } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import { useAppContext } from '@core/contexts/AppContext';
 import ChatInput from '@shared/components/common/ChatInput';
-import TopBar from '@shared/components/layout/TopBar';
 import ChatMessage from '@shared/components/common/ChatMessage';
 import ChatInputToolbar from '@shared/components/common/ChatInputToolbar';
+import SettingsSidebarRight from '@shared/components/layout/SettingsSidebarRight';
 import { useTextToSpeech } from '@/core/hooks/useTextToSpeech';
 import { XCircleIcon } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
@@ -30,8 +30,9 @@ interface ChatWindowProps {
 const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
   const { currentChat, handleSendMessage, isStreaming, handleStopStream } = useAppContext();
   const { isSpeaking, speak, stop } = useTextToSpeech();
-  const [stagedImage, setStagedImage] = useState<string | null>(null);
+  const [stagedImage, setStagedImage] = React.useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -39,8 +40,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
 
   // Scroll to bottom when messages change or streaming state changes
   useEffect(() => {
-    scrollToBottom();
-  }, [currentChat?.messages?.length, isStreaming]);
+    // Use setTimeout to ensure DOM is updated before scrolling
+    const timer = setTimeout(() => {
+      scrollToBottom();
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, [currentChat?.messages, isStreaming]);
 
   const lastAiMessageText = useMemo(() => {
     if (!currentChat?.messages) return null;
@@ -78,6 +84,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
     setStagedImage(null);
   };
 
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
   if (!currentChat) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-400 bg-gray-900">
@@ -97,46 +107,57 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
 
   return (
     <div className="flex flex-col h-full bg-gray-900">
-      <TopBar onOpenSettings={() => alert('Open Settings')} />
-
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {currentChat.messages?.map((msg, index) => (
-          <ChatMessage
-            key={`${currentChat.id}-${index}-${msg.content.length}`} // ✅ Better key to trigger re-renders
-            role={msg.role}
-            content={msg.content}
-            images={msg.images}
-          />
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
-
-      <div className="flex-shrink-0 p-4 border-t border-gray-700">
-        <ChatInputToolbar
-          onListenClick={handleListenClick}
-          isSpeaking={isSpeaking}
-          canListen={!isStreaming && !!lastAiMessageText}
-          onImageUpload={handleImageUpload}
-          showImageUpload={true}
-        />
-
-        {stagedImage && (
-          <div className="relative inline-block mb-2">
-            <img src={stagedImage} alt="Staged upload" className="h-20 w-20 object-cover rounded-md" />
-            <button
-              onClick={() => setStagedImage(null)}
-              className="absolute -top-2 -right-2 bg-gray-800 rounded-full text-white hover:text-red-500"
-              title="Remove image"
-            >
-              <XCircleIcon className="h-6 w-6" />
-            </button>
+      {/* Main Chat Area */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Chat Content */}
+        <div className="flex-1 flex flex-col">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {currentChat.messages?.map((msg, index) => (
+              <ChatMessage
+                key={`${currentChat.id}-${index}`}
+                role={msg.role}
+                content={msg.content}
+                images={msg.images}
+              />
+            ))}
+            <div ref={messagesEndRef} />
           </div>
-        )}
 
-        <ChatInput
-          isThinking={isStreaming}
-          onSubmit={handleSubmitMessage}
-          onStop={handleStopStream}
+          {/* Input Area */}
+          <div className="flex-shrink-0 p-4 border-t border-gray-700">
+            <ChatInputToolbar
+              onListenClick={handleListenClick}
+              isSpeaking={isSpeaking}
+              canListen={!isStreaming && !!lastAiMessageText}
+              onImageUpload={handleImageUpload}
+              showImageUpload={true}
+            />
+
+            {stagedImage && (
+              <div className="relative inline-block mb-2">
+                <img src={stagedImage} alt="Staged upload" className="h-20 w-20 object-cover rounded-md" />
+                <button
+                  onClick={() => setStagedImage(null)}
+                  className="absolute -top-2 -right-2 bg-gray-800 rounded-full text-white hover:text-red-500"
+                  title="Remove image"
+                >
+                  <XCircleIcon className="h-6 w-6" />
+                </button>
+              </div>
+            )}
+
+            <ChatInput
+              isThinking={isStreaming}
+              onSubmit={handleSubmitMessage}
+              onStop={handleStopStream}
+            />
+          </div>
+        </div>
+
+        {/* Settings Sidebar */}
+        <SettingsSidebarRight
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
         />
       </div>
     </div>

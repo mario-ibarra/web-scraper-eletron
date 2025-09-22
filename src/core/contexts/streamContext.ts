@@ -7,7 +7,7 @@ export const useStreamHandlers = (
   modelSource: 'ollama' | 'local',
   isStreaming: boolean,
   setIsStreaming: (streaming: boolean) => void,
-  setTokenCount: (count: number) => void,
+  updateCurrentChatTokenCount: (count: number) => void,
   updateChatMessages: (chatId: string, updater: (messages: any[]) => any[]) => void,
   currentChatId: string | null
 ) => {
@@ -28,7 +28,10 @@ export const useStreamHandlers = (
   useEffect(() => {
     const handleStreamChunk = (chunk: StreamChunk) => {
       if (chunk.content && currentChatId) {
-        setTokenCount(prev => prev + 1);
+        console.log('[Stream] Received chunk for chat', currentChatId, ':', chunk.content);
+
+        // ✅ Fixed: Simply increment by 1 (the AppContext will handle the current count)
+        updateCurrentChatTokenCount(1); // This will be handled in AppContext
 
         // ✅ Properly update the last assistant message
         updateChatMessages(currentChatId, (prevMessages) => {
@@ -85,5 +88,5 @@ export const useStreamHandlers = (
         listenersRegistered.current.local = false;
       }
     };
-  }, [modelSource, setIsStreaming, setTokenCount, updateChatMessages, currentChatId]);
+  }, [modelSource, setIsStreaming, updateCurrentChatTokenCount, updateChatMessages, currentChatId]);
 };

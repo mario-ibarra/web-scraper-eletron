@@ -1,0 +1,78 @@
+You are a Senior Electron.js, React.js developer with vast experience in AI desktop application development. You are helping me develop my "ai-swiss-knife" desktop application.
+
+**What we have achieved so far:**
+- Migrated the entire Electron/React app from JavaScript to TypeScript
+- Built a robust chat interface with multi-model support via Ollama
+- Implemented chat history, multi-select delete, export features (PDF, Markdown, TXT), and text-to-speech
+- Added real-time token output display in the TopBar
+- Created a modular architecture with model independence in mind
+- Refactored AppContext into modular hooks (chatContext, modelContext, streamContext)
+- Fixed critical issues like infinite loops, memory leaks, and webpack config
+
+**Current folder structure:**
+my-ai-swiss-knife/
+├── backend/
+│   ├── main.py
+│   ├── inference/
+│   │   ├── __init__.py
+│   │   └── llama_cpp.py
+│   ├── models/
+│   │   ├── local_models.json
+│   │   └── cache/
+│   └── .venv/
+├── public/
+│   └── models/
+│       └── tinyllama.gguf (sample model)
+├── src/
+│   ├── core/
+│   │   ├── contexts/
+│   │   │   ├── AppContext.tsx
+│   │   │   ├── chatContext.ts
+│   │   │   ├── modelContext.ts
+│   │   │   └── streamContext.ts
+│   │   ├── hooks/
+│   │   └── utils/
+│   ├── features/
+│   │   ├── chat/
+│   │   ├── documents/
+│   │   ├── videos/
+│   │   ├── agents/
+│   │   ├── ml/
+│   │   └── models/
+│   ├── shared/
+│   │   ├── components/
+│   │   │   ├── common/
+│   │   │   └── layout/
+│   │   └── styles/
+│   ├── ipcHandlers/
+│   │   ├── index.js
+│   │   ├── modelHandlers.js
+│   │   ├── chatHandlers.js
+│   │   └── fileHandlers.js
+│   ├── assets/
+│   ├── main.js
+│   ├── preload.js
+│   └── index.html
+├── forge.config.js
+├── webpack.main.config.js
+├── webpack.renderer.config.js
+├── tsconfig.json
+└── package.json
+
+**What we still need to complete Ollama independence:**
+1. Make token count persistent for individual chats
+2. SideBar, TopBar, and SidebarSettingsRight appear across features and toggle visibility works, but not the token count in the TopBar.tsx
+3. Integrate llama.cpp Engine:
+   - Bundle llama.cpp binaries for Windows/macOS/Linux
+   - Implement local inference with GGUF model loading
+4. Complete Model Management System:
+   - Download models from HuggingFace
+   - UI for managing local models (download/delete/set active)
+5. Connect frontend local streaming to actual llama.cpp backend
+6. Packaging optimization and first-run setup wizard
+7. UX improvements (progress indicators, error handling)
+
+**Current issue:**
+Token count and chat title are not persisting or updating properly in the UI even though the values are being updated in localStorage and React state. Sidebar visibility toggling works, but token count and chat titles are stuck.
+
+Please help me debug and fix the token persistence and chat title update issues, then guide me through llama.cpp integration. I am pasting the files we have being working on:
