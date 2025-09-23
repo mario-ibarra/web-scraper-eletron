@@ -1,5 +1,6 @@
 // src/features/settings/SettingsView.tsx
 import React, { useState, useEffect } from 'react';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 
 // Define the font settings interface
 interface FontSettings {
@@ -19,8 +20,15 @@ interface FontOption {
   label: string;
 }
 
-const SettingsView: React.FC<SettingsViewProps> = ({
-  onSettingsChange,
+interface SettingsViewProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSettingsChange?: (settings: FontSettings) => void;
+  fontSettings?: FontSettings;
+}
+
+const SettingsView: React.FC<SettingsViewProps> = ({isOpen,
+  onSettingsChange,onClose,
   fontSettings = { fontSize: 14, fontFamily: 'Inter, system-ui, sans-serif' }
 }) => {
   const [fontSize, setFontSize] = useState<number>(fontSettings?.fontSize || 14);
@@ -84,6 +92,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
+    <>
+    <button
+          onClick={onClose}
+          className="p-1 rounded hover:bg-gray-700 transition-colors"
+        >
+          <XMarkIcon className="h-5 w-5 text-white" />
+        </button>
+    
     <div style={{
       padding: '20px',
       color: 'white',
@@ -288,6 +304,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         </p>
       </div>
     </div>
+    </>
   );
 };
 

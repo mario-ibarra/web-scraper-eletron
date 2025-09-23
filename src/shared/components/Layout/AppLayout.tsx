@@ -1,6 +1,10 @@
 // src/shared/components/layout/AppLayout.tsx
 import React, { useState } from 'react';
 import { useAppContext } from '@core/contexts/AppContext';
+import {
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
+} from '@heroicons/react/24/solid';
 
 // Import layout components
 import Sidebar from './Sidebar';
@@ -83,7 +87,8 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
       case 'ml':
         return <MLView />;
       case 'settings':
-        return <AppSettingsView />;
+        return <AppSettingsView isOpen={true} onClose={() => setActiveView('chat')} />
+
       case 'llm-settings':
         return <LLMSettingsView isOpen={true} onClose={() => setActiveView('chat')} />;
       default:
@@ -109,9 +114,12 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
       <div className="flex-1 flex flex-col">
         {/* TopBar with sidebar toggle */}
         <TopBar
-          onOpenSettings={toggleSettings}
+          activeView={activeView}
+          onOpenSettings={() => setActiveView('settings')}
           onToggleSidebar={toggleSidebar}
-          onToggleLLMSettings={toggleLLMSettings}
+          onToggleLLMSettings={() =>
+            setActiveView(activeView === 'llm-settings' ? 'chat' : 'llm-settings')
+          }
         />
 
 
