@@ -1,15 +1,19 @@
 import React, { useCallback, useMemo } from 'react';
 import ModelSelector from '@shared/components/common/ModelSelector';
 import { useAppContext } from '@core/contexts/AppContext';
-import { ChevronDoubleRightIcon } from '@heroicons/react/24/solid';
+import {
+  ChevronDoubleLeftIcon,
+  ChevronDoubleRightIcon,
+} from '@heroicons/react/24/solid';
 
 // Define component props
 interface TopBarProps {
   onOpenSettings: () => void;
   onToggleSidebar: () => void;
+  onToggleLLMSettings: () => void;
 }
 
-const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onToggleSidebar }) => {
+const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onToggleSidebar, onToggleLLMSettings }) => {
   const {
     models,
     selectedModel,
@@ -47,13 +51,12 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onToggleSidebar }) => {
         {/* Sidebar toggle button */}
         <button
           onClick={onToggleSidebar}
-          className="p-1 rounded hover:bg-gray-700 transition-colors"
+          className="p-2 rounded hover:bg-gray-700 transition-colors"
           title="Toggle Sidebar"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-300" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd" />
-          </svg>
+          <ChevronDoubleLeftIcon className="h-5 w-5 text-gray-300" />
         </button>
+
 
         {/* Token badge showing current token count */}
         {currentChat && (
@@ -100,12 +103,14 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onToggleSidebar }) => {
       <div className="flex items-center gap-4">
         {/* Settings toggle button with arrow icon */}
         <button
-          onClick={onOpenSettings}
-          className="p-2 rounded hover:bg-gray-700"
-          title="Open Settings"
+          onClick={onToggleLLMSettings}
+          className="p-2 rounded hover:bg-gray-700 transition-colors"
+          title="Toggle LLM Settings"
         >
           <ChevronDoubleRightIcon className="h-5 w-5 text-gray-300" />
         </button>
+
+
 
         {/* Pass the state down as props to the ModelSelector */}
         <ModelSelector

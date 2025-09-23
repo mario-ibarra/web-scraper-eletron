@@ -4,7 +4,6 @@ import { useAppContext } from '@core/contexts/AppContext';
 import ChatInput from '@shared/components/common/ChatInput';
 import ChatMessage from '@shared/components/common/ChatMessage';
 import ChatInputToolbar from '@shared/components/common/ChatInputToolbar';
-import SettingsSidebarRight from '@shared/components/layout/SettingsSidebarRight';
 import { useTextToSpeech } from '@/core/hooks/useTextToSpeech';
 import { XCircleIcon } from '@heroicons/react/24/solid';
 import toast from 'react-hot-toast';
@@ -32,7 +31,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
   const { isSpeaking, speak, stop } = useTextToSpeech();
   const [stagedImage, setStagedImage] = React.useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+  // const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -84,10 +83,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
     setStagedImage(null);
   };
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
-
+ 
   if (!currentChat) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-400 bg-gray-900">
@@ -154,11 +150,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ onNewChat }) => {
           </div>
         </div>
 
-        {/* Settings Sidebar */}
-        <SettingsSidebarRight
-          isOpen={isSidebarOpen}
-          onClose={() => setIsSidebarOpen(false)}
-        />
       </div>
     </div>
   );

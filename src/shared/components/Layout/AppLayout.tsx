@@ -5,7 +5,6 @@ import { useAppContext } from '@core/contexts/AppContext';
 // Import layout components
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import SettingsSidebarRight from './SettingsSidebarRight';
 
 // Import feature views
 import ChatWindow from '@features/chat/components/ChatWindow';
@@ -14,13 +13,17 @@ import DocumentView from '@features/documents/DocumentView';
 import VideoView from '@features/videos/VideoView';
 import AgentView from '@features/agents/AgentView';
 import MLView from '@features/ml/MLView';
+import AppSettingsView from '@features/settings/AppSettingsView'
+import LLMSettingsView from '@features/settings/LLMSettingsView';
+
 
 interface AppLayoutProps { }
 
 const AppLayout: React.FC<AppLayoutProps> = () => {
-  const [activeView, setActiveView] = useState<'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml'>('chat');
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true); // 👈 Add this
+  const [activeView, setActiveView] = useState<'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml' |'settings' | 'llm-settings'>('chat');
+  
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  
 
   const {
     chats,
@@ -43,27 +46,34 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
     setActiveView('chat');
   };
 
-  const handleNavigate = (view: 'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml') => {
+  const handleNavigate = (view: 'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml' | 'settings' | 'llm-settings') => {
     setActiveView(view);
   };
-
   const toggleSettings = () => {
-    setIsSettingsOpen(!isSettingsOpen);
+    setActiveView('settings');
   };
+
+  const toggleLLMSettings = () => {
+    setActiveView('llm-settings');
+  };
+
 
   const toggleSidebar = () => { // 👈 Add this function
     setIsSidebarOpen(!isSidebarOpen);
   };
 
   const renderActiveView = () => {
+    console.log('Active View:', activeView);
     switch (activeView) {
       case 'chat':
         return <ChatWindow key={currentChatId} onNewChat={createNewChatAndSwitchView} />;
       case 'history':
-        return <ChatHistoryWindow
-          onRenameChat={handleRenameChat}
-          onDeleteChat={handleDeleteChat}
-        />;
+        return (
+          <ChatHistoryWindow
+            onRenameChat={handleRenameChat}
+            onDeleteChat={handleDeleteChat}
+          />
+        );
       case 'documents':
         return <DocumentView />;
       case 'videos':
@@ -72,6 +82,10 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
         return <AgentView />;
       case 'ml':
         return <MLView />;
+      case 'settings':
+        return <AppSettingsView />;
+      case 'llm-settings':
+        return <LLMSettingsView isOpen={true} onClose={() => setActiveView('chat')} />;
       default:
         return <ChatWindow key={currentChatId} onNewChat={createNewChatAndSwitchView} />;
     }
@@ -96,8 +110,10 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
         {/* TopBar with sidebar toggle */}
         <TopBar
           onOpenSettings={toggleSettings}
-          onToggleSidebar={toggleSidebar} // 👈 Pass the toggle function
+          onToggleSidebar={toggleSidebar}
+          onToggleLLMSettings={toggleLLMSettings}
         />
+
 
         {/* Main Content */}
         <main className="flex-1 overflow-hidden">
@@ -105,11 +121,7 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
         </main>
       </div>
 
-      {/* Settings Sidebar */}
-      <SettingsSidebarRight
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-      />
+      
     </div>
   );
 };
