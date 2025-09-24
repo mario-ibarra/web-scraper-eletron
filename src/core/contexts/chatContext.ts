@@ -1,13 +1,16 @@
-// src/core/contexts/chatContext.ts 
 import { useState, useCallback, useEffect } from 'react';
 import { useLocalStorage } from '@/core/hooks/useLocalStorage';
 import { v4 as uuidv4 } from 'uuid';
 import { Chat, Message } from './AppContext';
+import { useTokenCounter } from '@/core/hooks/useTokenCounter'; // Import the hook here
 
 export const useChatState = () => {
   const [chats, setChats] = useLocalStorage<Chat[]>('chats', []);
   const [currentChatId, setCurrentChatId] = useLocalStorage<string | null>('currentChatId', null);
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
+
+  // Use the hook inside the custom hook to get the countTokens function
+  const { countTokens } = useTokenCounter();
 
   const resetTokenCount = useCallback(() => {
     if (currentChatId) {
@@ -53,6 +56,7 @@ export const useChatState = () => {
     );
   };
 
+  // DEPRECATED - We are replacing this with the atomic function below
   const updateChatMessages = useCallback((chatId: string, updater: (messages: Message[]) => Message[]) => {
     setChats(prevChats => {
       const updated = prevChats.map(chat => {
@@ -66,11 +70,11 @@ export const useChatState = () => {
         }
         return chat;
       });
-      return [...updated]; // force new reference
+      return [...updated];
     });
   }, [setChats]);
 
- // Function to update chat token count
+  // DEPRECATED - This logic is now inside appendAssistantMessageChunk
   const updateChatTokenCount = useCallback((chatId: string, count: number, mode: 'increment' | 'set' = 'set') => {
     setChats(prevChats => {
       const updated = prevChats.map(chat => {
@@ -82,29 +86,50 @@ export const useChatState = () => {
         }
         return chat;
       });
-      return [...updated]; // force new reference
+      return [...updated];
     });
   }, [setChats]);
 
-  // Add this function to update chat title based on first message
-  const updateChatTitle = useCallback((chatId: string, title: string) => {
+  // --- NEW ATOMIC FUNCTION ---
+  const appendAssistantMessageChunk = useCallback((chatId: string, chunkContent: string) => {
+    const chunkTokenCount = countTokens(chunkContent);
+
     setChats(prevChats => {
-      const updated = prevChats.map(chat =>
-        chat.id === chatId ? { ...chat, title, updatedAt: new Date().toISOString() } : chat
-      );
-      return [...updated]; // force new reference
-    });
-  }, [setChats]);
+      return prevChats.map(chat => {
+        if (chat.id === chatId) {
+          // 1. Update token count
+          const newTokenCount = (chat.tokenCount || 0) + chunkTokenCount;
 
-  // Add this useEffect for debugging:
+          // 2. Update messages
+          const updatedMessages = [...chat.messages];
+          const lastMessage = updatedMessages[updatedMessages.length - 1];
+          if (lastMessage && lastMessage.role === 'assistant') {
+            lastMessage.content += chunkContent;
+          }
+
+          console.log(`[ChatContext] Appending chunk. New token count: ${newTokenCount}`);
+
+          return {
+            ...chat,
+            messages: updatedMessages,
+            tokenCount: newTokenCount,
+          };
+        }
+        return chat;
+      });
+    });
+  }, [setChats, countTokens]);
+
   useEffect(() => {
-    console.log('[ChatContext] Chats updated:', chats);
-    console.log('[ChatContext] Current chat ID:', currentChatId);
+    // This is for debugging
     const currentChat = chats.find(c => c.id === currentChatId);
-    console.log('[ChatContext] Current chat object:', currentChat);
     if (currentChat) {
-      console.log('[ChatContext] Current chat title:', currentChat.title);
-      console.log('[ChatContext] Current chat messages length:', currentChat.messages?.length);
+      console.log('[ChatContext] Current chat state:', {
+        id: currentChat.id,
+        title: currentChat.title,
+        tokenCount: currentChat.tokenCount,
+        messages: currentChat.messages.length
+      });
     }
   }, [chats, currentChatId]);
 
@@ -120,8 +145,8 @@ export const useChatState = () => {
     handleNewChat,
     handleDeleteChat,
     handleRenameChat,
-    updateChatMessages,
-    updateChatTokenCount,
-    updateChatTitle, // Export the new function
+    updateChatMessages, // Kept for now if used elsewhere
+    updateChatTokenCount, // Kept for now if used elsewhere
+    appendAssistantMessageChunk, // Export the new atomic function
   };
 };

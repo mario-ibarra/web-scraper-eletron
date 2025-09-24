@@ -1,7 +1,8 @@
-import React, { createContext, useContext, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import { useChatState } from './chatContext';
 import { useModelState } from './modelContext';
 import { useStreamHandlers } from '@/core/hooks/useStreamHandlers';
+import { useTokenCounter } from '@/core/hooks/useTokenCounter'; // Import the token counter hook
 
 export interface Message {
   role: string;
@@ -50,7 +51,6 @@ interface AppContextValue {
   handleRenameChat: (id: string, newTitle: string) => void;
   handleSendMessage: (userMessage: string, images?: string[]) => void;
   getCurrentChatTokenCount: () => number;
-  updateCurrentChatTokenCount: (count: number, mode?: 'increment' | 'set') => void;
   resetTokenCount: () => void;
   isStreaming: boolean;
   handleStopStream: () => void;
@@ -81,10 +81,11 @@ const useAppContext = (): AppContextValue => {
 const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const chatState = useChatState();
   const modelState = useModelState();
+  const { countTokens } = useTokenCounter(); // Instantiate the hook to get the counter function
 
   const {
     chats,
-    setChats, // Import setChats directly for atomic updates
+    setChats,
     currentChatId,
     isStreaming,
     resetTokenCount,
@@ -92,9 +93,8 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     handleNewChat,
     handleDeleteChat,
     handleRenameChat,
-    updateChatMessages,
     setIsStreaming,
-    updateChatTokenCount,
+    appendAssistantMessageChunk,
   } = chatState;
 
   const {
@@ -113,18 +113,11 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     return currentChat?.tokenCount || 0;
   };
 
-  const updateCurrentChatTokenCount = (count: number, mode: 'increment' | 'set' = 'set') => {
-    if (currentChatId) {
-      updateChatTokenCount(currentChatId, count, mode);
-    }
-  };
-
   useStreamHandlers(
     modelSource,
     isStreaming,
     setIsStreaming,
-    updateCurrentChatTokenCount,
-    updateChatMessages,
+    appendAssistantMessageChunk,
     currentChatId
   );
 
@@ -139,34 +132,34 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     const userMsg: Message = { role: 'user', content: userMessage, images };
     const assistantMsg: Message = { role: 'assistant', content: '' };
 
-    // --- ATOMIC STATE UPDATE ---
-    // Perform all state mutations in a single updater function to avoid
-    // race conditions from multiple `setChats` calls in the same handler.
     setChats(prevChats => {
       let messageHistoryForAPI: Message[] = [];
 
       const updatedChats = prevChats.map(chat => {
         if (chat.id === currentChatId) {
-          // 1. Determine if it's the first message to set the title
           const isFirstMessage = !chat.messages || chat.messages.length === 0;
           const newTitle = isFirstMessage ? userMessage.substring(0, 40) : chat.title;
-
-          // 2. Construct the message history for the API call *before* adding the empty assistant message
           messageHistoryForAPI = [...chat.messages, userMsg];
 
-          // 3. Return the fully updated chat object in one go
+          // --- FIX START: Cumulative Token Count ---
+          // 1. Calculate tokens for the new user message
+          const userMessageTokens = countTokens(userMsg.content);
+          // 2. Add them to the existing count
+          const newTotalTokenCount = (chat.tokenCount || 0) + userMessageTokens;
+          console.log(`[AppContext] Updating token count: Old=${chat.tokenCount || 0}, UserMsg=${userMessageTokens}, New=${newTotalTokenCount}`);
+          // --- FIX END ---
+
           return {
             ...chat,
-            title: newTitle, // Title is updated
-            messages: [...chat.messages, userMsg, assistantMsg], // Messages are added
+            title: newTitle,
+            messages: [...chat.messages, userMsg, assistantMsg],
             updatedAt: new Date().toISOString(),
-            tokenCount: 0, // Token count is reset
+            tokenCount: newTotalTokenCount, // Use the new cumulative count
           };
         }
         return chat;
       });
 
-      // Now that the state update is prepared, make the API call with the correct history.
       if (messageHistoryForAPI.length > 0) {
         if (modelSource === 'ollama') {
           window.electronAPI.streamChat({ model: selectedModel, messages: messageHistoryForAPI });
@@ -198,7 +191,6 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     handleRenameChat,
     handleSendMessage,
     getCurrentChatTokenCount,
-    updateCurrentChatTokenCount,
     resetTokenCount,
     isStreaming,
     handleStopStream,

@@ -1,15 +1,15 @@
-// src/ipcHandlers/chatHandlers.js
 const http = require('http');
 
 let currentOllamaRequest = null;
 let currentLocalRequest = null;
 
 function register(ipcMain) {
-  // Ollama chat streaming (current implementation)
+  // Ollama chat streaming
   ipcMain.on('ollama-stream', (event, { model, messages }) => {
-    console.log(`[IPC] Handling "ollama-stream" for model: ${model} (CONNECTING DIRECTLY TO OLLAMA)`);
+    console.log(`[IPC] Handling "ollama-stream" for model: ${model}`);
 
     if (currentOllamaRequest) {
+      console.log('[IPC] Aborting previous Ollama stream request.');
       currentOllamaRequest.destroy();
     }
 
@@ -40,27 +40,43 @@ function register(ipcMain) {
     currentOllamaRequest = http.request(options, (res) => {
       res.on('data', (chunk) => {
         const chunkStr = chunk.toString();
+        // A single chunk can contain multiple JSON objects, so we split by newline
         const jsonLines = chunkStr.split('\n').filter(line => line.trim() !== '');
 
         for (const line of jsonLines) {
           try {
             const parsed = JSON.parse(line);
-            if (parsed.message && parsed.message.content) {
+
+            // --- FIX START ---
+            // The structure of the Ollama streaming response means we should handle
+            // the 'done' signal separately from content chunks.
+
+            // Case 1: The stream is finished.
+            if (parsed.done) {
+              console.log('[IPC] Ollama stream finished (done=true received).');
+              event.sender.send('ollama-stream-end');
+              currentOllamaRequest = null; // Clear the request reference
+              return; // Stop processing this chunk further
+            }
+
+            // Case 2: There is content in the message.
+            // We use `typeof parsed.message.content === 'string'` to safely handle
+            // chunks where the content might be an empty string "".
+            if (parsed.message && typeof parsed.message.content === 'string') {
               event.sender.send('ollama-stream-chunk', { content: parsed.message.content });
             }
-            if (parsed.done) {
-              console.log('[IPC] Ollama stream finished.');
-              event.sender.send('ollama-stream-end');
-              currentOllamaRequest = null;
-            }
+            // --- FIX END ---
+
           } catch (e) {
             console.error('[IPC] Error parsing JSON chunk from Ollama:', e, 'Chunk was:', line);
           }
         }
       });
       res.on('end', () => {
+        // This 'end' event is for the connection closing. We ensure the renderer is notified
+        // if the stream ended without a 'done: true' message (e.g., due to an error).
         if (currentOllamaRequest) {
-          console.log('[IPC] Ollama stream connection closed.');
+          console.log('[IPC] Ollama stream connection closed unexpectedly.');
           event.sender.send('ollama-stream-end');
           currentOllamaRequest = null;
         }
@@ -68,7 +84,7 @@ function register(ipcMain) {
     });
 
     currentOllamaRequest.on('error', (e) => {
-      console.error(`[IPC] Direct Ollama Request Error: ${e.message}`);
+      console.error(`[IPC] Ollama Request Error: ${e.message}`);
       event.sender.send('ollama-stream-error', { error: `Could not connect to Ollama: ${e.message}` });
       currentOllamaRequest = null;
     });
@@ -79,13 +95,13 @@ function register(ipcMain) {
 
   ipcMain.on('ollama-stream-stop', () => {
     if (currentOllamaRequest) {
-      console.log('[IPC] Aborting direct Ollama stream request...');
+      console.log('[IPC] Aborting Ollama stream request...');
       currentOllamaRequest.destroy();
       currentOllamaRequest = null;
     }
   });
 
-  // Local model streaming
+  // Local model streaming (This section remains unchanged, but is included for completeness)
   ipcMain.on('local-stream', (event, { model, messages }) => {
     console.log(`[IPC] Handling "local-stream" for model: ${model}`);
 
@@ -157,13 +173,6 @@ function register(ipcMain) {
       currentLocalRequest.destroy();
       currentLocalRequest = null;
     }
-  });
-
-  // Add listener registration methods
-  ipcMain.on('register-local-stream-listeners', (event) => {
-    console.log('[IPC] Registering local stream listeners');
-    // These are just placeholders - the actual listeners are registered above
-    event.sender.send('local-stream-listeners-registered');
   });
 }
 
