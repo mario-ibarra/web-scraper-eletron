@@ -1,4 +1,4 @@
-// src/core/contexts/chatContext.ts (Updated)
+// src/core/contexts/chatContext.ts 
 import { useState, useCallback, useEffect } from 'react';
 import { useLocalStorage } from '@/core/hooks/useLocalStorage';
 import { v4 as uuidv4 } from 'uuid';
@@ -54,8 +54,8 @@ export const useChatState = () => {
   };
 
   const updateChatMessages = useCallback((chatId: string, updater: (messages: Message[]) => Message[]) => {
-    setChats(prevChats =>
-      prevChats.map(chat => {
+    setChats(prevChats => {
+      const updated = prevChats.map(chat => {
         if (chat.id === chatId) {
           const updatedMessages = updater(chat.messages || []);
           return {
@@ -65,33 +65,35 @@ export const useChatState = () => {
           };
         }
         return chat;
-      })
-    );
+      });
+      return [...updated]; // force new reference
+    });
   }, [setChats]);
 
-  const updateChatTokenCount = useCallback((chatId: string, count: number) => {
-    console.log('[ChatContext] Updating token count for chat', chatId, 'with value:', count);
-
-    setChats(prevChats =>
-      prevChats.map(chat => {
+ // Function to update chat token count
+  const updateChatTokenCount = useCallback((chatId: string, count: number, mode: 'increment' | 'set' = 'set') => {
+    setChats(prevChats => {
+      const updated = prevChats.map(chat => {
         if (chat.id === chatId) {
-          // For streaming, we increment by 1 each time
-          const newCount = count === 1 ? (chat.tokenCount || 0) + 1 : count;
-          console.log('[ChatContext] Actually updating token count for chat', chatId, ':', chat.tokenCount, '->', newCount);
+          const newCount = mode === 'increment'
+            ? (chat.tokenCount || 0) + count
+            : count;
           return { ...chat, tokenCount: newCount };
         }
         return chat;
-      })
-    );
+      });
+      return [...updated]; // force new reference
+    });
   }, [setChats]);
 
   // Add this function to update chat title based on first message
   const updateChatTitle = useCallback((chatId: string, title: string) => {
-    setChats(prevChats =>
-      prevChats.map(chat =>
+    setChats(prevChats => {
+      const updated = prevChats.map(chat =>
         chat.id === chatId ? { ...chat, title, updatedAt: new Date().toISOString() } : chat
-      )
-    );
+      );
+      return [...updated]; // force new reference
+    });
   }, [setChats]);
 
   // Add this useEffect for debugging:

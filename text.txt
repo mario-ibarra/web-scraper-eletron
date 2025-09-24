@@ -73,6 +73,5 @@ my-ai-swiss-knife/
 7. UX improvements (progress indicators, error handling)
 
 **Current issue:**
-Token count and chat title are not persisting or updating properly in the UI even though the values are being updated in localStorage and React state. Sidebar visibility toggling works, but token count and chat titles are stuck.
-
-Please help me debug and fix the token persistence and chat title update issues, then guide me through llama.cpp integration. I am pasting the files we have being working on:
+Token count and chat title are not created.  . 
+Please help me debug and fix the token persistence and chat title creation issues, I am pasting the files wait until DONE

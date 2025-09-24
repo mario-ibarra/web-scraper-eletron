@@ -1,3 +1,4 @@
+// src/shared/components/layout/TopBar.tsx
 import React, { useCallback, useMemo } from 'react';
 import ModelSelector from '@shared/components/common/ModelSelector';
 import { useAppContext } from '@core/contexts/AppContext';
@@ -63,10 +64,15 @@ const TopBar: React.FC<TopBarProps> = ({
           <ChevronDoubleLeftIcon className="h-5 w-5 text-gray-300" />
         </button>
 
-        {/* Token badge */}
+        {/* Chat title and token badge */}
         {currentChat && (
-          <div className="bg-blue-500 text-white px-2 py-1 rounded text-sm font-mono">
-            Tokens: {tokenCount}
+          <div className="flex items-center gap-2">
+            <div className="text-gray-200 text-sm font-semibold truncate max-w-xs">
+              {currentChat.title}
+            </div>
+            <div className="bg-blue-500 text-white px-2 py-1 rounded text-sm font-mono">
+              Tokens: {tokenCount}
+            </div>
           </div>
         )}
 

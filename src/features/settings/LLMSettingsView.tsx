@@ -109,11 +109,13 @@ const SettingsSidebarRight: React.FC<SettingsSidebarProps> = ({ isOpen, onClose 
             className="w-full bg-gray-800 border border-gray-700 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Select a model</option>
-            {models.map(model => (
-              <option key={model.id} value={model.id}>
+            {models.map((model, index) => (
+              <option key={model.id || index} value={model.id}>
                 {model.name}
               </option>
+              
             ))}
+
           </select>
         </div>
 

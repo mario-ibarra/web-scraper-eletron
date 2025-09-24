@@ -1,8 +1,7 @@
-// src/core/contexts/AppContext.tsx (Updated)
-import React, { createContext, useContext, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect } from 'react';
 import { useChatState } from './chatContext';
 import { useModelState } from './modelContext';
-import { useStreamHandlers } from './streamContext';
+import { useStreamHandlers } from '@/core/hooks/useStreamHandlers';
 
 export interface Message {
   role: string;
@@ -42,7 +41,6 @@ export interface StreamError {
 }
 
 interface AppContextValue {
-  // Chat state
   chats: Chat[];
   currentChatId: string | null;
   currentChat: Chat | undefined;
@@ -52,12 +50,11 @@ interface AppContextValue {
   handleRenameChat: (id: string, newTitle: string) => void;
   handleSendMessage: (userMessage: string, images?: string[]) => void;
   getCurrentChatTokenCount: () => number;
-  updateCurrentChatTokenCount: (count: number) => void;
+  updateCurrentChatTokenCount: (count: number, mode?: 'increment' | 'set') => void;
   resetTokenCount: () => void;
   isStreaming: boolean;
   handleStopStream: () => void;
 
-  // Model state
   models: Model[];
   selectedModel: string;
   setSelectedModel: (model: string) => void;
@@ -73,7 +70,7 @@ interface AppProviderProps {
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
-export const useAppContext = (): AppContextValue => {
+const useAppContext = (): AppContextValue => {
   const context = useContext(AppContext);
   if (context === undefined) {
     throw new Error('useAppContext must be used within an AppProvider');
@@ -81,12 +78,13 @@ export const useAppContext = (): AppContextValue => {
   return context;
 };
 
-export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
+const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const chatState = useChatState();
   const modelState = useModelState();
 
   const {
     chats,
+    setChats, // Import setChats directly for atomic updates
     currentChatId,
     isStreaming,
     resetTokenCount,
@@ -95,10 +93,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     handleDeleteChat,
     handleRenameChat,
     updateChatMessages,
-    setChats,
     setIsStreaming,
     updateChatTokenCount,
-    updateChatTitle, // Added this
   } = chatState;
 
   const {
@@ -108,30 +104,21 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     modelSource,
     setModelSource,
     modelsLoading,
-    refreshModels
+    refreshModels,
   } = modelState;
 
-  // ✅ Fixed: Properly get current chat token count by reading from the actual chat object
+  const currentChat = chats.find(chat => chat.id === currentChatId);
+
   const getCurrentChatTokenCount = (): number => {
-    if (!currentChatId) return 0;
-
-    // Read directly from the chats array to get the most current value
-    const currentChat = chats.find(c => c.id === currentChatId);
-    const count = currentChat?.tokenCount || 0;
-
-    console.log('[AppContext] Getting token count for chat', currentChatId, ':', count, 'from chat:', currentChat);
-    return count;
+    return currentChat?.tokenCount || 0;
   };
 
-  // ✅ Fixed: Properly update current chat token count
-  const updateCurrentChatTokenCount = (count: number) => {
+  const updateCurrentChatTokenCount = (count: number, mode: 'increment' | 'set' = 'set') => {
     if (currentChatId) {
-      console.log('[AppContext] Updating token count for chat', currentChatId, 'to:', count);
-      updateChatTokenCount(currentChatId, count);
+      updateChatTokenCount(currentChatId, count, mode);
     }
   };
 
-  // ✅ Fixed: Stream handlers with proper token counting
   useStreamHandlers(
     modelSource,
     isStreaming,
@@ -146,43 +133,53 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       console.error('Send message blocked:', { currentChatId, isStreaming, selectedModel });
       return;
     }
-    console.log('[AppContext] Sending message:', userMessage);
 
     setIsStreaming(true);
-    resetTokenCount();
 
-    const userMsg: Message = { role: 'user', content: userMessage, images: images };
+    const userMsg: Message = { role: 'user', content: userMessage, images };
     const assistantMsg: Message = { role: 'assistant', content: '' };
 
-    // ✅ Fixed: Check if this is truly the first user message
-    const currentChat = chats.find(c => c.id === currentChatId);
-    const hasMessages = currentChat?.messages && currentChat.messages.length > 0;
-    const isFirstMessage = !hasMessages;
-    const newTitle = isFirstMessage ? userMessage.substring(0, 40) : null;
+    // --- ATOMIC STATE UPDATE ---
+    // Perform all state mutations in a single updater function to avoid
+    // race conditions from multiple `setChats` calls in the same handler.
+    setChats(prevChats => {
+      let messageHistoryForAPI: Message[] = [];
 
-    console.log('[AppContext] Is first message:', isFirstMessage, 'Has messages:', hasMessages, 'New title:', newTitle);
+      const updatedChats = prevChats.map(chat => {
+        if (chat.id === currentChatId) {
+          // 1. Determine if it's the first message to set the title
+          const isFirstMessage = !chat.messages || chat.messages.length === 0;
+          const newTitle = isFirstMessage ? userMessage.substring(0, 40) : chat.title;
 
-    // Update chat title FIRST if needed
-    if (newTitle) {
-      console.log('[AppContext] Setting chat title for:', currentChatId, 'to:', newTitle);
-      updateChatTitle(currentChatId, newTitle); // Use the updated function
-    }
+          // 2. Construct the message history for the API call *before* adding the empty assistant message
+          messageHistoryForAPI = [...chat.messages, userMsg];
 
-    // Then update messages
-    updateChatMessages(currentChatId, (prevMessages) => {
-      const updatedMessages = [...prevMessages, userMsg, assistantMsg];
-      return updatedMessages;
+          // 3. Return the fully updated chat object in one go
+          return {
+            ...chat,
+            title: newTitle, // Title is updated
+            messages: [...chat.messages, userMsg, assistantMsg], // Messages are added
+            updatedAt: new Date().toISOString(),
+            tokenCount: 0, // Token count is reset
+          };
+        }
+        return chat;
+      });
+
+      // Now that the state update is prepared, make the API call with the correct history.
+      if (messageHistoryForAPI.length > 0) {
+        if (modelSource === 'ollama') {
+          window.electronAPI.streamChat({ model: selectedModel, messages: messageHistoryForAPI });
+        } else {
+          window.electronAPI.localStream({ model: selectedModel, messages: messageHistoryForAPI });
+        }
+      }
+
+      return updatedChats;
     });
-
-    if (modelSource === 'ollama') {
-      window.electronAPI.streamChat({ model: selectedModel, messages: [...(chats.find(c => c.id === currentChatId)?.messages || []), userMsg] });
-    } else {
-      window.electronAPI.localStream({ model: selectedModel, messages: [...(chats.find(c => c.id === currentChatId)?.messages || []), userMsg] });
-    }
   };
 
   const handleStopStream = () => {
-    console.log('[AppContext] User requested to stop stream.');
     if (modelSource === 'ollama') {
       window.electronAPI.stopStream();
     } else {
@@ -190,8 +187,6 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     }
     setIsStreaming(false);
   };
-
-  const currentChat = chats.find(chat => chat.id === currentChatId);
 
   const value: AppContextValue = {
     chats,
@@ -213,8 +208,10 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     modelSource,
     setModelSource,
     modelsLoading,
-    refreshModels
+    refreshModels,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
+
+export { AppProvider, useAppContext };
