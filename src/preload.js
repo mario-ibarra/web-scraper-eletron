@@ -1,4 +1,3 @@
-// src/preload.js
 const { contextBridge, ipcRenderer } = require('electron');
 
 // Track listeners to prevent duplicates
@@ -19,6 +18,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   downloadModel: (modelId) => ipcRenderer.invoke('downloadModel', modelId),
   deleteModel: (modelId) => ipcRenderer.invoke('deleteModel', modelId),
   setActiveModel: (modelId) => ipcRenderer.invoke('setActiveModel', modelId),
+  // --- ADD THIS LINE ---
+  openModelsFolder: () => ipcRenderer.invoke('open-models-folder'),
 
   // Ollama stream methods
   streamChat: (data) => ipcRenderer.send('ollama-stream', data),
@@ -39,15 +40,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('ollama-stream-error', handler);
   },
   removeStreamListeners: () => {
-    listeners['ollama-stream-chunk'].forEach(handler => {
-      ipcRenderer.removeListener('ollama-stream-chunk', handler);
-    });
-    listeners['ollama-stream-end'].forEach(handler => {
-      ipcRenderer.removeListener('ollama-stream-end', handler);
-    });
-    listeners['ollama-stream-error'].forEach(handler => {
-      ipcRenderer.removeListener('ollama-stream-error', handler);
-    });
+    listeners['ollama-stream-chunk'].forEach(handler => ipcRenderer.removeListener('ollama-stream-chunk', handler));
+    listeners['ollama-stream-end'].forEach(handler => ipcRenderer.removeListener('ollama-stream-end', handler));
+    listeners['ollama-stream-error'].forEach(handler => ipcRenderer.removeListener('ollama-stream-error', handler));
     listeners['ollama-stream-chunk'] = [];
     listeners['ollama-stream-end'] = [];
     listeners['ollama-stream-error'] = [];
@@ -72,15 +67,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('local-stream-error', handler);
   },
   removeLocalStreamListeners: () => {
-    listeners['local-stream-chunk'].forEach(handler => {
-      ipcRenderer.removeListener('local-stream-chunk', handler);
-    });
-    listeners['local-stream-end'].forEach(handler => {
-      ipcRenderer.removeListener('local-stream-end', handler);
-    });
-    listeners['local-stream-error'].forEach(handler => {
-      ipcRenderer.removeListener('local-stream-error', handler);
-    });
+    listeners['local-stream-chunk'].forEach(handler => ipcRenderer.removeListener('local-stream-chunk', handler));
+    listeners['local-stream-end'].forEach(handler => ipcRenderer.removeListener('local-stream-end', handler));
+    listeners['local-stream-error'].forEach(handler => ipcRenderer.removeListener('local-stream-error', handler));
     listeners['local-stream-chunk'] = [];
     listeners['local-stream-end'] = [];
     listeners['local-stream-error'] = [];

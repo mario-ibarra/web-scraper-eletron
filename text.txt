@@ -38,7 +38,7 @@ my-ai-swiss-knife/
 │   │   ├── videos/
 │   │   ├── agents/
 │   │   ├── ml/
-│   │   └── models/
+│   │   └── 
 │   ├── shared/
 │   │   ├── components/
 │   │   │   ├── common/
@@ -60,18 +60,18 @@ my-ai-swiss-knife/
 └── package.json
 
 **What we still need to complete Ollama independence:**
-1. Make token count persistent for individual chats
-2. SideBar, TopBar, and SidebarSettingsRight appear across features and toggle visibility works, but not the token count in the TopBar.tsx
-3. Integrate llama.cpp Engine:
+
+1. Integrate llama.cpp Engine:
    - Bundle llama.cpp binaries for Windows/macOS/Linux
    - Implement local inference with GGUF model loading
-4. Complete Model Management System:
+2. Complete Model Management System:
    - Download models from HuggingFace
    - UI for managing local models (download/delete/set active)
-5. Connect frontend local streaming to actual llama.cpp backend
-6. Packaging optimization and first-run setup wizard
-7. UX improvements (progress indicators, error handling)
+3. Connect frontend local streaming to actual llama.cpp backend
+4. Packaging optimization and first-run setup wizard
+5. UX improvements (progress indicators, error handling)
+6. The settings app does not change the application font size and style
 
-**Current issue:**
-Token count and chat title are not created.  . 
-Please help me debug and fix the token persistence and chat title creation issues, I am pasting the files wait until DONE
+**Current issue to fix first:**
+ 
+The settings app does not change the application font size and style, below are the components, the gear icon in the SideBar open the AppSettingsWiew, but does not change the fonts in the app

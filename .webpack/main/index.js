@@ -11220,22 +11220,38 @@ module.exports = {
   \******************************************/
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-function ownKeys(e, r) { var t = Object.keys(e); if (Object.getOwnPropertySymbols) { var o = Object.getOwnPropertySymbols(e); r && (o = o.filter(function (r) { return Object.getOwnPropertyDescriptor(e, r).enumerable; })), t.push.apply(t, o); } return t; }
-function _objectSpread(e) { for (var r = 1; r < arguments.length; r++) { var t = null != arguments[r] ? arguments[r] : {}; r % 2 ? ownKeys(Object(t), !0).forEach(function (r) { _defineProperty(e, r, t[r]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function (r) { Object.defineProperty(e, r, Object.getOwnPropertyDescriptor(t, r)); }); } return e; }
-function _defineProperty(e, r, t) { return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: !0, configurable: !0, writable: !0 }) : e[r] = t, e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 function _regenerator() { /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */ var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag"; function i(r, n, o, i) { var c = n && n.prototype instanceof Generator ? n : Generator, u = Object.create(c.prototype); return _regeneratorDefine2(u, "_invoke", function (r, n, o) { var i, c, u, f = 0, p = o || [], y = !1, G = { p: 0, n: 0, v: e, a: d, f: d.bind(e, 4), d: function d(t, r) { return i = t, c = 0, u = e, G.n = r, a; } }; function d(r, n) { for (c = r, u = n, t = 0; !y && f && !o && t < p.length; t++) { var o, i = p[t], d = G.p, l = i[2]; r > 3 ? (o = l === n) && (u = i[(c = i[4]) ? 5 : (c = 3, 3)], i[4] = i[5] = e) : i[0] <= d && ((o = r < 2 && d < i[1]) ? (c = 0, G.v = n, G.n = i[1]) : d < l && (o = r < 3 || i[0] > n || n > l) && (i[4] = r, i[5] = n, G.n = l, c = 0)); } if (o || r > 1) return a; throw y = !0, n; } return function (o, p, l) { if (f > 1) throw TypeError("Generator is already running"); for (y && 1 === p && d(p, l), c = p, u = l; (t = c < 2 ? e : u) || !y;) { i || (c ? c < 3 ? (c > 1 && (G.n = -1), d(c, u)) : G.n = u : G.v = u); try { if (f = 2, i) { if (c || (o = "next"), t = i[o]) { if (!(t = t.call(i, u))) throw TypeError("iterator result is not an object"); if (!t.done) return t; u = t.value, c < 2 && (c = 0); } else 1 === c && (t = i["return"]) && t.call(i), c < 2 && (u = TypeError("The iterator does not provide a '" + o + "' method"), c = 1); i = e; } else if ((t = (y = G.n < 0) ? u : r.call(n, G)) !== a) break; } catch (t) { i = e, c = 1, u = t; } finally { f = 1; } } return { value: t, done: y }; }; }(r, o, i), !0), u; } var a = {}; function Generator() {} function GeneratorFunction() {} function GeneratorFunctionPrototype() {} t = Object.getPrototypeOf; var c = [][n] ? t(t([][n]())) : (_regeneratorDefine2(t = {}, n, function () { return this; }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c); function f(e) { return Object.setPrototypeOf ? Object.setPrototypeOf(e, GeneratorFunctionPrototype) : (e.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine2(e, o, "GeneratorFunction")), e.prototype = Object.create(u), e; } return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine2(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine2(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine2(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine2(u), _regeneratorDefine2(u, o, "Generator"), _regeneratorDefine2(u, n, function () { return this; }), _regeneratorDefine2(u, "toString", function () { return "[object Generator]"; }), (_regenerator = function _regenerator() { return { w: i, m: f }; })(); }
 function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { i({}, "", {}); } catch (e) { i = 0; } _regeneratorDefine2 = function _regeneratorDefine(e, r, n, t) { function o(r, n) { _regeneratorDefine2(e, r, function (e) { return this._invoke(r, n, e); }); } r ? i ? i(e, r, { value: n, enumerable: !t, configurable: !t, writable: !t }) : e[r] = n : (o("next", 0), o("throw", 1), o("return", 2)); }, _regeneratorDefine2(e, r, n, t); }
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
-// src/ipcHandlers/modelHandlers.js
 var axios = __webpack_require__(/*! axios */ "./node_modules/axios/dist/node/axios.cjs");
-var FLASK_BASE_URL = 'http://127.0.0.1:5000';
+var _require = __webpack_require__(/*! electron */ "electron"),
+  app = _require.app,
+  shell = _require.shell; // Electron APIs for paths and system actions
+var path = __webpack_require__(/*! path */ "path");
+var fs = (__webpack_require__(/*! fs */ "fs").promises); // Use the promise-based version of fs for async/await
+
 var OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
+
+// --- Helper function to get the correct model paths ---
+function getModelPaths() {
+  var isDev = !app.isPackaged;
+  // 1. The user's personal models folder in a safe AppData location.
+  var userModelsPath = path.join(app.getPath('userData'), 'models');
+
+  // 2. The app's internal, bundled models folder (for the default model).
+  // In dev, it's in `public/models`. In production, it's in the `resources` directory.
+  var bundledModelsPath = isDev ? path.join(app.getAppPath(), 'public', 'models') : path.join(process.resourcesPath, 'public', 'models');
+  return {
+    userModelsPath: userModelsPath,
+    bundledModelsPath: bundledModelsPath
+  };
+}
 function register(ipcMain) {
-  // Ollama model listing (current implementation)
+  // --- Ollama model listing (unchanged) ---
   ipcMain.handle('get-models', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee() {
     var response, models, _t;
     return _regenerator().w(function (_context) {
@@ -11274,101 +11290,186 @@ function register(ipcMain) {
     }, _callee, null, [[1, 3]]);
   })));
 
-  // Local model management handlers
-  ipcMain.handle('getLocalModels', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2() {
-    var response, models, _t2;
-    return _regenerator().w(function (_context2) {
-      while (1) switch (_context2.p = _context2.n) {
+  // --- NEW Local Model Listing Logic ---
+  ipcMain.handle('getLocalModels', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
+    var _getModelPaths, userModelsPath, bundledModelsPath, bundledModels, userModels, _iterator, _step, modelFile, sourcePath, destPath, userModelFiles, modelPromises, models, _t2, _t3, _t4;
+    return _regenerator().w(function (_context3) {
+      while (1) switch (_context3.p = _context3.n) {
         case 0:
-          console.log('[IPC] Handling "getLocalModels" request...');
-          _context2.p = 1;
-          _context2.n = 2;
-          return axios.get("".concat(FLASK_BASE_URL, "/health"), {
-            timeout: 2000
+          console.log('[IPC] Handling "getLocalModels" from the file system...');
+          _getModelPaths = getModelPaths(), userModelsPath = _getModelPaths.userModelsPath, bundledModelsPath = _getModelPaths.bundledModelsPath;
+          console.log("[IPC] User models path: ".concat(userModelsPath));
+          console.log("[IPC] Bundled models path: ".concat(bundledModelsPath));
+          _context3.p = 1;
+          _context3.n = 2;
+          return fs.mkdir(userModelsPath, {
+            recursive: true
           });
         case 2:
-          _context2.n = 3;
-          return axios.get("".concat(FLASK_BASE_URL, "/api/local/models"), {
-            timeout: 5000
-          });
+          _context3.p = 2;
+          _context3.n = 3;
+          return fs.readdir(bundledModelsPath);
         case 3:
-          response = _context2.v;
-          models = response.data.models.map(function (model) {
-            return _objectSpread(_objectSpread({}, model), {}, {
-              source: 'local'
-            });
-          });
-          return _context2.a(2, {
+          bundledModels = _context3.v;
+          _context3.n = 4;
+          return fs.readdir(userModelsPath);
+        case 4:
+          userModels = _context3.v;
+          _iterator = _createForOfIteratorHelper(bundledModels);
+          _context3.p = 5;
+          _iterator.s();
+        case 6:
+          if ((_step = _iterator.n()).done) {
+            _context3.n = 8;
+            break;
+          }
+          modelFile = _step.value;
+          if (!(modelFile.toLowerCase().endsWith('.gguf') && !userModels.includes(modelFile))) {
+            _context3.n = 7;
+            break;
+          }
+          sourcePath = path.join(bundledModelsPath, modelFile);
+          destPath = path.join(userModelsPath, modelFile);
+          console.log("[IPC] Copying default model \"".concat(modelFile, "\" to user directory..."));
+          _context3.n = 7;
+          return fs.copyFile(sourcePath, destPath);
+        case 7:
+          _context3.n = 6;
+          break;
+        case 8:
+          _context3.n = 10;
+          break;
+        case 9:
+          _context3.p = 9;
+          _t2 = _context3.v;
+          _iterator.e(_t2);
+        case 10:
+          _context3.p = 10;
+          _iterator.f();
+          return _context3.f(10);
+        case 11:
+          _context3.n = 13;
+          break;
+        case 12:
+          _context3.p = 12;
+          _t3 = _context3.v;
+          console.warn("[IPC] Could not find or copy bundled models. This is okay if none are provided. Error: ".concat(_t3.message));
+        case 13:
+          _context3.n = 14;
+          return fs.readdir(userModelsPath);
+        case 14:
+          userModelFiles = _context3.v;
+          modelPromises = userModelFiles.filter(function (file) {
+            return file.toLowerCase().endsWith('.gguf');
+          }).map(/*#__PURE__*/function () {
+            var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(file) {
+              var fullPath, stats;
+              return _regenerator().w(function (_context2) {
+                while (1) switch (_context2.n) {
+                  case 0:
+                    fullPath = path.join(userModelsPath, file);
+                    _context2.n = 1;
+                    return fs.stat(fullPath);
+                  case 1:
+                    stats = _context2.v;
+                    return _context2.a(2, {
+                      name: file,
+                      // e.g., 'tinyllama.gguf'
+                      model: fullPath,
+                      // The full path is what the backend will need later
+                      size: stats.size,
+                      source: 'local'
+                    });
+                }
+              }, _callee2);
+            }));
+            return function (_x) {
+              return _ref3.apply(this, arguments);
+            };
+          }());
+          _context3.n = 15;
+          return Promise.all(modelPromises);
+        case 15:
+          models = _context3.v;
+          console.log("[IPC] Found ".concat(models.length, " local models."));
+          return _context3.a(2, {
             models: models
           });
-        case 4:
-          _context2.p = 4;
-          _t2 = _context2.v;
-          console.error('[IPC] Error in "getLocalModels":', _t2.message);
-          // Return empty models array instead of error to prevent infinite retries
-          return _context2.a(2, {
-            models: []
+        case 16:
+          _context3.p = 16;
+          _t4 = _context3.v;
+          console.error('[IPC] Critical error in "getLocalModels":', _t4);
+          return _context3.a(2, {
+            models: [],
+            error: 'Failed to read local model directory.'
           });
       }
-    }, _callee2, null, [[1, 4]]);
+    }, _callee3, null, [[5, 9, 10, 11], [2, 12], [1, 16]]);
   })));
 
-  // Add placeholder handlers for model management (to be implemented later)
-  ipcMain.handle('getModelMetadata', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3() {
-    return _regenerator().w(function (_context3) {
-      while (1) switch (_context3.n) {
+  // --- NEW User-Friendly Handler to Open the Folder ---
+  ipcMain.handle('open-models-folder', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4() {
+    var _getModelPaths2, userModelsPath;
+    return _regenerator().w(function (_context4) {
+      while (1) switch (_context4.n) {
         case 0:
-          return _context3.a(2, {});
+          _getModelPaths2 = getModelPaths(), userModelsPath = _getModelPaths2.userModelsPath;
+          console.log("[IPC] Opening user models folder at: ".concat(userModelsPath));
+          // Ensure it exists before trying to open it, just in case.
+          _context4.n = 1;
+          return fs.mkdir(userModelsPath, {
+            recursive: true
+          });
+        case 1:
+          shell.openPath(userModelsPath); // This opens Explorer/Finder to the right place!
+          return _context4.a(2, {
+            success: true
+          });
       }
-    }, _callee3);
+    }, _callee4);
   })));
-  ipcMain.handle('downloadModel', /*#__PURE__*/function () {
-    var _ref4 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(event, modelId) {
-      return _regenerator().w(function (_context4) {
-        while (1) switch (_context4.n) {
-          case 0:
-            return _context4.a(2, {
-              success: false,
-              error: 'Not implemented yet'
-            });
-        }
-      }, _callee4);
-    }));
-    return function (_x, _x2) {
-      return _ref4.apply(this, arguments);
-    };
-  }());
-  ipcMain.handle('deleteModel', /*#__PURE__*/function () {
-    var _ref5 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5(event, modelId) {
-      return _regenerator().w(function (_context5) {
-        while (1) switch (_context5.n) {
-          case 0:
-            return _context5.a(2, {
-              success: false,
-              error: 'Not implemented yet'
-            });
-        }
-      }, _callee5);
-    }));
-    return function (_x3, _x4) {
-      return _ref5.apply(this, arguments);
-    };
-  }());
-  ipcMain.handle('setActiveModel', /*#__PURE__*/function () {
-    var _ref6 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6(event, modelId) {
-      return _regenerator().w(function (_context6) {
-        while (1) switch (_context6.n) {
-          case 0:
-            return _context6.a(2, {
-              success: true
-            });
-        }
-      }, _callee6);
-    }));
-    return function (_x5, _x6) {
-      return _ref6.apply(this, arguments);
-    };
-  }());
+
+  // --- Placeholder handlers (unchanged) ---
+  ipcMain.handle('getModelMetadata', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5() {
+    return _regenerator().w(function (_context5) {
+      while (1) switch (_context5.n) {
+        case 0:
+          return _context5.a(2, {});
+      }
+    }, _callee5);
+  })));
+  ipcMain.handle('downloadModel', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee6() {
+    return _regenerator().w(function (_context6) {
+      while (1) switch (_context6.n) {
+        case 0:
+          return _context6.a(2, {
+            success: false,
+            error: 'Not implemented yet'
+          });
+      }
+    }, _callee6);
+  })));
+  ipcMain.handle('deleteModel', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee7() {
+    return _regenerator().w(function (_context7) {
+      while (1) switch (_context7.n) {
+        case 0:
+          return _context7.a(2, {
+            success: false,
+            error: 'Not implemented yet'
+          });
+      }
+    }, _callee7);
+  })));
+  ipcMain.handle('setActiveModel', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee8() {
+    return _regenerator().w(function (_context8) {
+      while (1) switch (_context8.n) {
+        case 0:
+          return _context8.a(2, {
+            success: true
+          });
+      }
+    }, _callee8);
+  })));
 }
 module.exports = {
   register: register
