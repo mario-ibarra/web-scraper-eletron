@@ -101,7 +101,7 @@ class LocalLlamaEngine:
                 messages=formatted_messages,
                 stream=True,
                 temperature=0.7,
-                max_tokens=512,
+                max_tokens=1024,
             )
             
             print(f"[LLAMA_ENGINE] Response generator created: {type(response)}")
@@ -155,8 +155,7 @@ class LocalLlamaEngine:
             import traceback
             traceback.print_exc()
             
-            # CRITICAL: DO NOT RETURN MOCK RESPONSE HERE
-            # This is where the mock might be coming from!
+            # Return error (not mock!)
             error_message = f"Error during inference: {str(e)}"
             yield {
                 "error": error_message,

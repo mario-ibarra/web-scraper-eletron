@@ -11674,6 +11674,10 @@ var _require2 = __webpack_require__(/*! child_process */ "child_process"),
 var fs = __webpack_require__(/*! fs */ "fs");
 var _require3 = __webpack_require__(/*! ./ipcHandlers */ "./src/ipcHandlers/index.js"),
   registerIpcHandlers = _require3.registerIpcHandlers;
+
+// Define webpack entry points (these should be available from your webpack config)
+var MAIN_WINDOW_WEBPACK_ENTRY = 'http://localhost:3000/main_window/index.html';
+var MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY = 'D:\\Code\\react\\my-ai-swiss-knife\\.webpack\\renderer\\main_window\\preload.js';
 var isDev = !app.isPackaged;
 if (__webpack_require__(/*! electron-squirrel-startup */ "./node_modules/electron-squirrel-startup/index.js")) {
   app.quit();
@@ -11834,6 +11838,31 @@ function startPythonBackend() {
     }, 15000);
   });
 }
+function cleanupPythonProcess() {
+  if (pythonProcess) {
+    console.log('[Electron] Cleaning up Python process...');
+    try {
+      // On Windows, use taskkill for thorough cleanup
+      if (process.platform === 'win32') {
+        var _require4 = __webpack_require__(/*! child_process */ "child_process"),
+          exec = _require4.exec;
+        exec("taskkill /PID ".concat(pythonProcess.pid, " /F"), function (error, stdout, stderr) {
+          if (error) {
+            console.log("[Electron] Python process already terminated (PID: ".concat(pythonProcess.pid, ")"));
+          } else {
+            console.log("[Electron] Force killed Python process (PID: ".concat(pythonProcess.pid, ")"));
+          }
+        });
+      } else {
+        // On Unix-like systems
+        pythonProcess.kill('SIGTERM');
+      }
+    } catch (e) {
+      console.error('[Electron] Error killing Python process:', e);
+    }
+    pythonProcess = null;
+  }
+}
 
 // --- Window Creation ---
 function createWindow() {
@@ -11844,10 +11873,10 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: 'D:\\Code\\react\\my-ai-swiss-knife\\.webpack\\renderer\\main_window\\preload.js'
+      preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY
     }
   });
-  mainWindow.loadURL('http://localhost:3000/main_window/index.html');
+  mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY);
 }
 
 // --- App Menu ---
@@ -11894,33 +11923,35 @@ app.on('ready', /*#__PURE__*/_asyncToGenerator(/*#__PURE__*/_regenerator().m(fun
   return _regenerator().w(function (_context) {
     while (1) switch (_context.p = _context.n) {
       case 0:
-        _context.p = 0;
-        _context.n = 1;
+        // Clean up any existing Python process before starting new one
+        cleanupPythonProcess();
+        _context.p = 1;
+        _context.n = 2;
         return startPythonBackend();
-      case 1:
+      case 2:
         registerIpcHandlers(ipcMain, dialog);
         createWindow();
         createMenu();
-        _context.n = 3;
+        _context.n = 4;
         break;
-      case 2:
-        _context.p = 2;
+      case 3:
+        _context.p = 3;
         _t = _context.v;
         console.error('[Electron] ❌ Failed to start backend. Shutting down.', _t);
         if (app.isReady()) {
           dialog.showErrorBox('Startup Error', "Failed to start Python backend: ".concat(_t.message));
         }
         app.quit();
-      case 3:
+      case 4:
         return _context.a(2);
     }
-  }, _callee, null, [[0, 2]]);
+  }, _callee, null, [[1, 3]]);
 })));
+app.on('before-quit', function () {
+  cleanupPythonProcess();
+});
 app.on('window-all-closed', function () {
-  if (pythonProcess) {
-    console.log('[Electron] Killing Python process...');
-    pythonProcess.kill();
-  }
+  cleanupPythonProcess(); // Use the new cleanup function instead of manual kill
   if (process.platform !== 'darwin') app.quit();
 });
 app.on('activate', function () {

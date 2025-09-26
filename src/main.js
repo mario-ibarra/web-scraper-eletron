@@ -5,6 +5,10 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const { registerIpcHandlers } = require('./ipcHandlers');
 
+// Define webpack entry points (these should be available from your webpack config)
+const MAIN_WINDOW_WEBPACK_ENTRY = process.env.MAIN_WINDOW_WEBPACK_ENTRY;
+const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY = process.env.MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY;
+
 const isDev = !app.isPackaged;
 
 if (require('electron-squirrel-startup')) {
@@ -198,6 +202,30 @@ function startPythonBackend() {
   });
 }
 
+function cleanupPythonProcess() {
+  if (pythonProcess) {
+    console.log('[Electron] Cleaning up Python process...');
+    try {
+      // On Windows, use taskkill for thorough cleanup
+      if (process.platform === 'win32') {
+        const { exec } = require('child_process');
+        exec(`taskkill /PID ${pythonProcess.pid} /F`, (error, stdout, stderr) => {
+          if (error) {
+            console.log(`[Electron] Python process already terminated (PID: ${pythonProcess.pid})`);
+          } else {
+            console.log(`[Electron] Force killed Python process (PID: ${pythonProcess.pid})`);
+          }
+        });
+      } else {
+        // On Unix-like systems
+        pythonProcess.kill('SIGTERM');
+      }
+    } catch (e) {
+      console.error('[Electron] Error killing Python process:', e);
+    }
+    pythonProcess = null;
+  }
+}
 
 // --- Window Creation ---
 function createWindow() {
@@ -229,6 +257,9 @@ function createMenu() {
 
 // --- App Lifecycle ---
 app.on('ready', async () => {
+  // Clean up any existing Python process before starting new one
+  cleanupPythonProcess();
+
   try {
     await startPythonBackend();
     registerIpcHandlers(ipcMain, dialog);
@@ -243,11 +274,12 @@ app.on('ready', async () => {
   }
 });
 
+app.on('before-quit', () => {
+  cleanupPythonProcess();
+});
+
 app.on('window-all-closed', () => {
-  if (pythonProcess) {
-    console.log('[Electron] Killing Python process...');
-    pythonProcess.kill();
-  }
+  cleanupPythonProcess(); // Use the new cleanup function instead of manual kill
   if (process.platform !== 'darwin') app.quit();
 });
 
