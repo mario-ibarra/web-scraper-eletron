@@ -72,14 +72,73 @@ function getScriptPath() {
   return scriptPath;
 }
 
+// Wait for the Server to be ready
+function waitForServerReady(maxAttempts = 30, interval = 500) {
+  return new Promise((resolve, reject) => {
+    const http = require('http');
+    let attempts = 0;
+
+    const checkServer = () => {
+      attempts++;
+
+      const options = {
+        hostname: '127.0.0.1',
+        port: 5000,
+        path: '/health',
+        method: 'GET',
+        timeout: 2000
+      };
+
+      const req = http.request(options, (res) => {
+        if (res.statusCode === 200) {
+          console.log('[Electron] ✅ Flask server is fully ready and responding to HTTP requests.');
+          resolve();
+        } else {
+          if (attempts < maxAttempts) {
+            setTimeout(checkServer, interval);
+          } else {
+            reject(new Error(`Server not ready after ${maxAttempts} attempts`));
+          }
+        }
+      });
+
+      req.on('error', (err) => {
+        if (attempts < maxAttempts) {
+          setTimeout(checkServer, interval);
+        } else {
+          reject(new Error(`Server not ready after ${maxAttempts} attempts: ${err.message}`));
+        }
+      });
+
+      req.setTimeout(2000, () => {
+        req.destroy();
+        if (attempts < maxAttempts) {
+          setTimeout(checkServer, interval);
+        } else {
+          reject(new Error('Server timeout after max attempts'));
+        }
+      });
+
+      req.end();
+    };
+
+    setTimeout(checkServer, 1000); // Initial delay before first check
+  });
+}
+
 function startPythonBackend() {
   return new Promise((resolve, reject) => {
     const pythonExe = getPythonPath();
     const script = getScriptPath();
 
     console.log(`[Electron] Attempting to spawn Python process with command: "${pythonExe}" and script: "${script}"`);
+    console.log(`[Electron] Python executable exists: ${fs.existsSync(pythonExe)}`);
+    console.log(`[Electron] Script exists: ${fs.existsSync(script)}`);
+
     const isWindows = process.platform === 'win32';
     pythonProcess = spawn(pythonExe, [script], { shell: isWindows });
+
+    let serverReady = false;
 
     const checkForReadySignal = (data) => {
       const output = data.toString();
@@ -88,21 +147,34 @@ function startPythonBackend() {
         output.includes('* Running on') ||
         output.includes('PYTHON_SERVER_READY')
       ) {
-        console.log('[Electron] ✅ Python backend is ready and listening.');
-        resolve();
+        console.log('[Electron] ✅ Python backend process started, waiting for HTTP server...');
+        // Now wait for the actual HTTP server to be ready
+        waitForServerReady()
+          .then(() => {
+            serverReady = true;
+            resolve();
+          })
+          .catch((err) => {
+            console.error('[Electron] ❌ Server readiness check failed:', err);
+            reject(err);
+          });
       }
     };
 
     pythonProcess.stdout.on('data', (data) => {
       const output = data.toString();
       console.log(`[Python Backend - STDOUT]: ${output}`);
-      checkForReadySignal(output);
+      if (!serverReady) {
+        checkForReadySignal(output);
+      }
     });
 
     pythonProcess.stderr.on('data', (data) => {
       const output = data.toString();
       console.error(`[Python Backend - STDERR]: ${output}`);
-      checkForReadySignal(output);
+      if (!serverReady) {
+        checkForReadySignal(output);
+      }
     });
 
     pythonProcess.on('error', (err) => {
@@ -111,17 +183,21 @@ function startPythonBackend() {
     });
 
     pythonProcess.on('close', (code) => {
-      if (code !== 0) {
+      if (!serverReady && code !== 0) {
         console.error(`[Python Backend] Process exited unexpectedly with code ${code}.`);
         reject(new Error(`Python backend exited with code ${code}`));
       }
     });
 
+    // Increase timeout since we're now doing additional server readiness checks
     setTimeout(() => {
-      reject(new Error('Python backend did not start within 10 seconds.'));
-    }, 10000);
+      if (!serverReady) {
+        reject(new Error('Python backend did not start and become ready within 15 seconds.'));
+      }
+    }, 15000);
   });
 }
+
 
 // --- Window Creation ---
 function createWindow() {

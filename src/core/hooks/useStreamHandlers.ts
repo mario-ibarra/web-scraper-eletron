@@ -1,3 +1,4 @@
+//src/core/hooks/useStreamHandlers.ts
 import { useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { StreamChunk, StreamError } from '@/core/contexts/AppContext';
