@@ -2,13 +2,12 @@
 import React, { ChangeEvent } from 'react';
 import { ChevronDownIcon } from '@heroicons/react/24/solid';
 
-// Define the shape of a model object
+// Define the model info structure
 interface ModelInfo {
+  name: string;
   model: string;
-  source: 'ollama' | 'local';
-  name?: string;
-  size?: number;
-  [key: string]: any;
+  size: number;
+  source: 'local' | 'dev';
 }
 
 // Define component props
@@ -30,6 +29,15 @@ function ModelSelector({
   error = null,
   disabled = false,
 }: ModelSelectorProps): JSX.Element {
+  const handleSelectionChange = (event: ChangeEvent<HTMLSelectElement>): void => {
+    onModelChange(event.target.value);
+  };
+
+  // Format model size in MB
+  const formatSize = (bytes: number): string => {
+    return `${Math.round(bytes / 1024 / 1024)} MB`;
+  };
+
   // Handle the case where models are not loaded yet or there's an error.
   if (!Array.isArray(models) || models.length === 0) {
     return (
@@ -47,14 +55,6 @@ function ModelSelector({
     );
   }
 
-  const handleSelectionChange = (event: ChangeEvent<HTMLSelectElement>): void => {
-    onModelChange(event.target.value);
-  };
-
-  // Group models by source for better organization
-  const ollamaModels = models.filter(m => m.source === 'ollama');
-  const localModels = models.filter(m => m.source === 'local');
-
   return (
     <div className="relative w-64">
       <select
@@ -65,23 +65,27 @@ function ModelSelector({
         className="w-full appearance-none rounded-md border border-gray-600 bg-gray-700 py-1.5 pl-3 pr-8 text-sm text-white transition-colors duration-200 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
         aria-label="Select AI Model"
       >
-        {ollamaModels.length > 0 && (
-          <optgroup label="Ollama Models">
-            {ollamaModels.map((modelInfo) => (
-              <option key={`${modelInfo.source}-${modelInfo.model}`} value={modelInfo.model}>
-                {modelInfo.model}
-              </option>
-            ))}
+        {models.some(m => m.source === 'local') && (
+          <optgroup label="Local Models">
+            {models
+              .filter(m => m.source === 'local')
+              .map(modelInfo => (
+                <option key={modelInfo.model} value={modelInfo.model}>
+                  {modelInfo.name} ({formatSize(modelInfo.size)}) 🖥️
+                </option>
+              ))}
           </optgroup>
         )}
 
-        {localModels.length > 0 && (
-          <optgroup label="Local Models">
-            {localModels.map((modelInfo) => (
-              <option key={`${modelInfo.source}-${modelInfo.model}`} value={modelInfo.model}>
-                {modelInfo.model} 🖥️
-              </option>
-            ))}
+        {models.some(m => m.source === 'dev') && (
+          <optgroup label="Dev Models">
+            {models
+              .filter(m => m.source === 'dev')
+              .map(modelInfo => (
+                <option key={modelInfo.model} value={modelInfo.model}>
+                  {modelInfo.name} ({formatSize(modelInfo.size)}) 🧪
+                </option>
+              ))}
           </optgroup>
         )}
       </select>

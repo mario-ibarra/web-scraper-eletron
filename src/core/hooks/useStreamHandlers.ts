@@ -1,54 +1,64 @@
-//src/core/hooks/useStreamHandlers.ts
-import { useEffect, useCallback } from 'react';
-import toast from 'react-hot-toast';
-import { StreamChunk, StreamError } from '@/core/contexts/AppContext';
+// src/core/hooks/useStreamHandlers.ts
+import { useEffect, useRef } from 'react';
 
 export const useStreamHandlers = (
-  modelSource: 'ollama' | 'local',
+  modelSource: 'local',
   isStreaming: boolean,
   setIsStreaming: (streaming: boolean) => void,
-  // Use our new atomic function
-  appendAssistantMessageChunk: (chatId: string, chunkContent: string) => void,
+  appendAssistantMessageChunk: (chatId: string, chunk: string) => void,
   currentChatId: string | null
 ) => {
-  const handleStreamChunk = useCallback((chunk: StreamChunk) => {
-    if (chunk.content && currentChatId) {
-      console.log('[StreamHandlers] Received chunk for chat', currentChatId, ':', chunk.content);
-      // Call the single, atomic update function
-      appendAssistantMessageChunk(currentChatId, chunk.content);
-    }
-  }, [currentChatId, appendAssistantMessageChunk]);
-
-  const handleStreamEnd = useCallback(() => {
-    setIsStreaming(false);
-  }, [setIsStreaming]);
-
-  const handleStreamError = useCallback((error: StreamError) => {
-    console.error('[StreamHandlers] Stream error:', error);
-    toast.error(`An error occurred: ${error.error || 'Unknown stream error'}`);
-    setIsStreaming(false);
-  }, [setIsStreaming]);
+  const isStreamingRef = useRef(isStreaming);
 
   useEffect(() => {
-    console.log('[StreamHandlers] Re-registering listeners for chat:', currentChatId);
+    isStreamingRef.current = isStreaming;
+  }, [isStreaming]);
 
-    window.electronAPI.removeStreamListeners();
-    window.electronAPI.removeLocalStreamListeners();
+  useEffect(() => {
+    if (!currentChatId) return;
 
-    if (modelSource === 'ollama') {
-      window.electronAPI.onStreamChunk(handleStreamChunk);
-      window.electronAPI.onStreamEnd(handleStreamEnd);
-      window.electronAPI.onStreamError(handleStreamError);
-    } else {
-      window.electronAPI.onLocalStreamChunk(handleStreamChunk);
-      window.electronAPI.onLocalStreamEnd(handleStreamEnd);
-      window.electronAPI.onLocalStreamError(handleStreamError);
-    }
+    console.log(`[StreamHandlers] Re-registering listeners for chat: ${currentChatId}`);
 
-    return () => {
-      console.log('[StreamHandlers] Cleaning up listeners.');
-      window.electronAPI.removeStreamListeners();
-      window.electronAPI.removeLocalStreamListeners();
+    // Remove existing listeners before adding new ones
+    window.electronAPI.removeLocalStreamListeners?.();
+
+    const handleStreamChunk = (data: { content: string; done?: boolean; error?: string }) => {
+      if (data.error) {
+        console.error('[StreamHandlers] Stream error:', data.error);
+        setIsStreaming(false);
+        return;
+      }
+
+      if (data.done) {
+        console.log('[StreamHandlers] Stream completed');
+        setIsStreaming(false);
+        return;
+      }
+
+      if (data.content && isStreamingRef.current) {
+        appendAssistantMessageChunk(currentChatId, data.content);
+      }
     };
-  }, [modelSource, handleStreamChunk, handleStreamEnd, handleStreamError, currentChatId]);
+
+    const handleStreamEnd = () => {
+      console.log('[StreamHandlers] Stream ended');
+      setIsStreaming(false);
+    };
+
+    const handleStreamError = (error: { error: string }) => {
+      console.error('[StreamHandlers] Stream error:', error.error);
+      setIsStreaming(false);
+    };
+
+    // Register listeners
+    window.electronAPI.onLocalStreamChunk(handleStreamChunk);
+    window.electronAPI.onLocalStreamEnd(handleStreamEnd);
+    window.electronAPI.onLocalStreamError(handleStreamError);
+
+    // Cleanup function
+    return () => {
+      console.log('[StreamHandlers] Removing listeners for chat:', currentChatId);
+      window.electronAPI.removeLocalStreamListeners?.();
+    };
+  }, [currentChatId, setIsStreaming, appendAssistantMessageChunk]);
 };

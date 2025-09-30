@@ -1,6 +1,6 @@
 // src/shared/components/common/ChatHistoryTable.tsx
 import React, { useState } from 'react';
-import { FolderIcon, TrashIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { FolderIcon, TrashIcon, CheckCircleIcon, ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 
 // Define the chat structure
 interface Chat {
@@ -18,6 +18,8 @@ interface ChatHistoryTableProps {
   onDeleteChat: (id: string) => void;
   onDeleteSelectedChats: (ids: string[]) => void; // New prop for bulk delete
   activeChatId?: string | null;
+  isTableVisible: boolean; // New prop to control table visibility
+  onToggleTableVisibility: () => void; // New prop to toggle table visibility
 }
 
 const ChatHistoryTable: React.FC<ChatHistoryTableProps> = ({
@@ -26,7 +28,9 @@ const ChatHistoryTable: React.FC<ChatHistoryTableProps> = ({
   onRenameChat,
   onDeleteChat,
   onDeleteSelectedChats, // New prop
-  activeChatId = null
+  activeChatId = null,
+  isTableVisible,
+  onToggleTableVisibility
 }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [titleDraft, setTitleDraft] = useState('');
@@ -45,7 +49,10 @@ const ChatHistoryTable: React.FC<ChatHistoryTableProps> = ({
     setEditingId(null);
   };
 
-  const sortedChats = [...chats].sort((a, b) => {
+  // Filter out hidden chats unless in select mode
+  const visibleChats = chats; // We removed the hidden functionality since you wanted table visibility toggle
+
+  const sortedChats = [...visibleChats].sort((a, b) => {
     const dateA = new Date(a.updatedAt || a.createdAt || 0);
     const dateB = new Date(b.updatedAt || b.createdAt || 0);
     return dateB.getTime() - dateA.getTime();
@@ -64,23 +71,38 @@ const ChatHistoryTable: React.FC<ChatHistoryTableProps> = ({
     });
   };
 
-  // Select all chats
+  // Select all visible chats
   const selectAllChats = () => {
-    if (selectedChats.size === chats.length) {
+    if (selectedChats.size === sortedChats.length) {
       setSelectedChats(new Set()); // Deselect all
     } else {
-      setSelectedChats(new Set(chats.map(chat => chat.id))); // Select all
+      setSelectedChats(new Set(sortedChats.map(chat => chat.id))); // Select all visible
     }
   };
 
-  // Delete selected chats
+  // Delete selected chats - FIXED: Now properly handles bulk delete
   const handleDeleteSelected = () => {
     if (selectedChats.size > 0) {
-      onDeleteSelectedChats(Array.from(selectedChats));
+      const idsToDelete = Array.from(selectedChats);
+      onDeleteSelectedChats(idsToDelete);
       setSelectedChats(new Set()); // Clear selection
       setIsSelectMode(false); // Exit select mode
     }
   };
+
+  if (!isTableVisible) {
+    return (
+      <div className="w-full">
+        <button
+          onClick={onToggleTableVisibility}
+          className="flex items-center space-x-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm w-full justify-center"
+        >
+          <span>Show Chat History</span>
+          <ChevronDownIcon className="h-4 w-4" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">
@@ -92,7 +114,7 @@ const ChatHistoryTable: React.FC<ChatHistoryTableProps> = ({
               onClick={selectAllChats}
               className="text-sm text-blue-400 hover:text-blue-300"
             >
-              {selectedChats.size === chats.length ? 'Deselect All' : 'Select All'}
+              {selectedChats.size === sortedChats.length ? 'Deselect All' : 'Select All'}
             </button>
             <span className="text-sm text-gray-400">
               {selectedChats.size} selected
@@ -122,13 +144,20 @@ const ChatHistoryTable: React.FC<ChatHistoryTableProps> = ({
 
       {/* Toggle Select Mode Button */}
       {!isSelectMode && (
-        <div className="flex justify-end mb-2">
+        <div className="flex justify-between mb-2">
           <button
             onClick={() => setIsSelectMode(true)}
             className="flex items-center space-x-1 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm"
           >
             <CheckCircleIcon className="h-4 w-4" />
             <span>Select Chats</span>
+          </button>
+          <button
+            onClick={onToggleTableVisibility}
+            className="flex items-center space-x-1 px-3 py-1 bg-gray-700 hover:bg-gray-600 text-white rounded text-sm"
+          >
+            <span>Hide Table</span>
+            <ChevronUpIcon className="h-4 w-4" />
           </button>
         </div>
       )}

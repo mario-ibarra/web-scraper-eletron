@@ -1,22 +1,9 @@
 const http = require('http');
 
-let currentOllamaRequest = null;
 let currentLocalRequest = null;
 
 function register(ipcMain) {
-  // --- Ollama Chat Streaming ---
-  ipcMain.on('ollama-stream', (event, { model, messages }) => {
-    // Ollama logic... (truncated for brevity, ensure your full Ollama logic is here)
-    const payload = { model, messages, stream: true };
-    const postData = JSON.stringify(payload);
-    const options = { hostname: '127.0.0.1', port: 11434, path: '/api/chat', method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(postData) } };
-    currentOllamaRequest = http.request(options, /* ... your ollama callback ... */);
-    currentOllamaRequest.on('error', (e) => { event.sender.send('ollama-stream-error', { error: `Ollama connection error: ${e.message}` }); });
-    currentOllamaRequest.write(postData);
-    currentOllamaRequest.end();
-  });
-
-  ipcMain.on('ollama-stream-stop', () => { if (currentOllamaRequest) { currentOllamaRequest.destroy(); currentOllamaRequest = null; } });
+  // Remove Ollama handlers - we're now 100% local
 
   function checkServerReachable() {
     return new Promise((resolve) => {
@@ -24,8 +11,8 @@ function register(ipcMain) {
 
       const options = {
         hostname: '127.0.0.1',
-        port: 5000,
-        path: '/health',
+        port: 5001, // Changed from 5000 to 5001 to match your main.py
+        path: '/api/test',
         method: 'GET',
         timeout: 1000
       };
@@ -44,7 +31,6 @@ function register(ipcMain) {
     });
   }
 
-
   // --- Local Model Streaming ---
   ipcMain.on('local-stream', async (event, { model, messages }) => {
     console.log(`[IPC] CORRECT HANDLER: Handling "local-stream" for model: ${model}`);
@@ -57,14 +43,16 @@ function register(ipcMain) {
       return;
     }
 
-    if (currentLocalRequest) { currentLocalRequest.destroy(); }
+    if (currentLocalRequest) {
+      currentLocalRequest.destroy();
+    }
 
     const payload = { model, messages, stream: true };
     const postData = JSON.stringify(payload);
     const options = {
       hostname: '127.0.0.1',
-      port: 5000,
-      path: '/api/local/chat/stream',
+      port: 5001, // Changed from 5000 to 5001 to match your main.py
+      path: '/api/local_stream', // Changed path to match main.py
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -72,38 +60,74 @@ function register(ipcMain) {
       }
     };
 
-    // Update the data handling part in your local-stream handler:
     currentLocalRequest = http.request(options, (res) => {
       console.log(`[IPC] Local stream request received response with status: ${res.statusCode}`);
       console.log(`[IPC] Response headers:`, res.headers);
 
+      let buffer = ''; // Buffer to accumulate data chunks
+
       res.on('data', (chunk) => {
-        console.log(`[IPC] Raw response chunk:`, chunk.toString());
-        const jsonLines = chunk.toString().split('\n').filter(line => line.trim() !== '');
-        for (const line of jsonLines) {
-          if (line.trim()) {
-            try {
-              const parsed = JSON.parse(line);
-              console.log(`[IPC] Parsed chunk:`, parsed);
-              if (parsed.error) {
-                event.sender.send('local-stream-error', { error: parsed.error });
+        buffer += chunk.toString(); // Add chunk to buffer
+
+        // Split by double newlines (SSE message separator)
+        const messages = buffer.split('\n\n');
+        // Keep last incomplete message in buffer
+        buffer = messages.pop() || '';
+
+        for (const message of messages) {
+          if (message.trim() === '') continue;
+
+          // Parse SSE format: "data: {...}"
+          const lines = message.split('\n');
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const data = line.substring(6).trim(); // Remove "data: " prefix
+              if (data) {
+                try {
+                  const parsed = JSON.parse(data);
+                  console.log(`[IPC] Parsed chunk:`, parsed);
+                  if (parsed.error) {
+                    event.sender.send('local-stream-error', { error: parsed.error });
+                  }
+                  else if (parsed.done) {
+                    console.log('[IPC] Local stream completed');
+                    event.sender.send('local-stream-end');
+                    currentLocalRequest = null;
+                  }
+                  else if (parsed.content) {
+                    event.sender.send('local-stream-chunk', { content: parsed.content });
+                  }
+                } catch (e) {
+                  console.error('[IPC] Error parsing local chunk:', e, 'Raw data:', data);
+                }
               }
-              else if (parsed.done) {
-                console.log('[IPC] Local stream completed');
-                event.sender.send('local-stream-end');
-                currentLocalRequest = null;
-              }
-              else if (parsed.content) {
-                event.sender.send('local-stream-chunk', { content: parsed.content });
-              }
-            } catch (e) {
-              console.error('[IPC] Error parsing local chunk:', e, 'Raw line:', line);
             }
           }
         }
       });
 
       res.on('end', () => {
+        // Process any remaining buffer
+        if (buffer.trim()) {
+          try {
+            const parsed = JSON.parse(buffer.trim());
+            console.log(`[IPC] Final parsed chunk:`, parsed);
+            if (parsed.error) {
+              event.sender.send('local-stream-error', { error: parsed.error });
+            }
+            else if (parsed.done) {
+              console.log('[IPC] Local stream completed');
+              event.sender.send('local-stream-end');
+              currentLocalRequest = null;
+            }
+            else if (parsed.content) {
+              event.sender.send('local-stream-chunk', { content: parsed.content });
+            }
+          } catch (e) {
+            console.error('[IPC] Error parsing final chunk:', e, 'Raw data:', buffer);
+          }
+        }
+
         if (currentLocalRequest) {
           console.log('[IPC] Local stream ended');
           event.sender.send('local-stream-end');
@@ -121,6 +145,15 @@ function register(ipcMain) {
     console.log('[IPC] Sending local stream request to Python backend...');
     currentLocalRequest.write(postData);
     currentLocalRequest.end();
+  });
+
+  // --- Local Stream Stop ---
+  ipcMain.on('stop-local-stream', () => {
+    if (currentLocalRequest) {
+      currentLocalRequest.destroy();
+      currentLocalRequest = null;
+      console.log('[IPC] Local stream stopped');
+    }
   });
 }
 

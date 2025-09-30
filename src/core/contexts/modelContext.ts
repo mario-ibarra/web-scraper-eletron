@@ -1,99 +1,82 @@
 // src/core/contexts/modelContext.ts
 import { useState, useEffect, useCallback } from 'react';
 import { useLocalStorage } from '@/core/hooks/useLocalStorage';
-import { Model } from './AppContext';
+
+export interface Model {
+  model: string;
+  name: string;
+  source: 'local';
+  size?: number;
+  modified_at?: string;
+  path?: string;
+  [key: string]: any;
+}
 
 export const useModelState = () => {
   const [models, setModels] = useState<Model[]>([]);
-  const [selectedModel, setSelectedModel] = useLocalStorage<string>('selectedModel', '');
-  const [modelSource, setModelSource] = useLocalStorage<'ollama' | 'local'>('modelSource', 'ollama');
+  const [selectedModel, setSelectedModel] = useState<string>('');
+  const [modelSource] = useState<'local'>('local');
   const [modelsLoading, setModelsLoading] = useState<boolean>(false);
-  const [lastFetchSource, setLastFetchSource] = useState<'ollama' | 'local' | null>(null);
+  const [modelsError, setModelsError] = useState<string | null>(null);
 
-  const refreshModels = useCallback(async () => {
-    // Prevent multiple simultaneous requests
-    if (modelsLoading) {
-      console.log('[ModelContext] Skipping refresh, already loading');
-      return;
-    }
-
-    // Prevent fetching the same source repeatedly
-    if (lastFetchSource === modelSource) {
-      console.log(`[ModelContext] Skipping refresh, already fetched ${modelSource} models`);
-      return;
-    }
-
+  // Load models from local storage or scan local directory
+  const loadLocalModels = useCallback(async () => {
     setModelsLoading(true);
-    setLastFetchSource(modelSource);
+    setModelsError(null);
 
     try {
-      let response: any;
+      // Get models from backend - only local models now
+      const response = await window.electronAPI.getLocalModels();
 
-      if (modelSource === 'ollama') {
-        response = await window.electronAPI.getModels();
-      } else {
-        response = await window.electronAPI.getLocalModels();
+      if (response.error) {
+        throw new Error(response.error);
       }
 
-      if (response.models && response.models.length > 0) {
-        // Add source information to models
-        const modelsWithSource = response.models.map((model: any) => ({
-          ...model,
-          source: modelSource
-        }));
+      const localModels: Model[] = (response.models || []).map((model: any) => ({
+        model: model.model || model.name || model.path,
+        name: model.name || model.model || model.path,
+        source: 'local',
+        size: model.size,
+        path: model.path,
+        modified_at: model.modified_at
+      }));
 
-        setModels(modelsWithSource);
-        const modelTags = modelsWithSource.map((m: Model) => m.model);
-        if (!selectedModel || !modelTags.includes(selectedModel)) {
-          setSelectedModel(modelTags[0]);
-        }
-      } else {
-        setModels([]);
+      setModels(localModels);
+
+      // Set default model if none selected
+      if (!selectedModel && localModels.length > 0) {
+        setSelectedModel(localModels[0].model);
       }
     } catch (error) {
-      console.error(`Error fetching ${modelSource} models:`, error);
+      console.error('Error loading local models:', error);
+      setModelsError(error instanceof Error ? error.message : 'Failed to load models');
       setModels([]);
     } finally {
       setModelsLoading(false);
     }
-  }, [modelSource, selectedModel, setSelectedModel, modelsLoading, lastFetchSource]);
+  }, [selectedModel]);
 
-  // Effect to fetch available models when source changes - with proper dependencies
+  // Initialize models on mount
   useEffect(() => {
-    let isMounted = true;
+    loadLocalModels();
+  }, [loadLocalModels]);
 
-    const fetchModels = async () => {
-      if (!isMounted) return;
+  const refreshModels = useCallback(async () => {
+    await loadLocalModels();
+  }, [loadLocalModels]);
 
-      // Reset last fetch source when changing model source to allow fetching
-      if (lastFetchSource !== modelSource) {
-        setLastFetchSource(null);
-      }
-
-      await refreshModels();
-    };
-
-    fetchModels();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [modelSource, refreshModels, lastFetchSource]);
-
-  // Reset last fetch source when model source changes
-  useEffect(() => {
-    setLastFetchSource(null);
-  }, [modelSource]);
+  const setModelSource = (source: 'local') => {
+    // Do nothing - always local
+  };
 
   return {
     models,
-    setModels,
     selectedModel,
     setSelectedModel,
     modelSource,
     setModelSource,
     modelsLoading,
-    setModelsLoading,
-    refreshModels
+    refreshModels,
+    modelsError,
   };
 };

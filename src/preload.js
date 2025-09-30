@@ -1,18 +1,18 @@
+//src/preload.js
 const { contextBridge, ipcRenderer } = require('electron');
 
-// Track listeners to prevent duplicates
+// Initialize listeners array to track event handlers
 const listeners = {
-  'ollama-stream-chunk': [],
-  'ollama-stream-end': [],
-  'ollama-stream-error': [],
   'local-stream-chunk': [],
   'local-stream-end': [],
-  'local-stream-error': []
+  'local-stream-error': [],
+  'ollama-stream-chunk': [],
+  'ollama-stream-end': [],
+  'ollama-stream-error': []
 };
 
 contextBridge.exposeInMainWorld('electronAPI', {
   // Model methods
-  getModels: () => ipcRenderer.invoke('get-models'),
   getLocalModels: () => ipcRenderer.invoke('getLocalModels'),
   getModelMetadata: () => ipcRenderer.invoke('getModelMetadata'),
   downloadModel: (modelId) => ipcRenderer.invoke('downloadModel', modelId),
@@ -21,36 +21,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // --- ADD THIS LINE ---
   openModelsFolder: () => ipcRenderer.invoke('open-models-folder'),
 
-  // Ollama stream methods
-  streamChat: (data) => ipcRenderer.send('ollama-stream', data),
-  stopStream: () => ipcRenderer.send('ollama-stream-stop'),
-  onStreamChunk: (callback) => {
-    const handler = (_, data) => callback(data);
-    listeners['ollama-stream-chunk'].push(handler);
-    ipcRenderer.on('ollama-stream-chunk', handler);
-  },
-  onStreamEnd: (callback) => {
-    const handler = () => callback();
-    listeners['ollama-stream-end'].push(handler);
-    ipcRenderer.on('ollama-stream-end', handler);
-  },
-  onStreamError: (callback) => {
-    const handler = (_, data) => callback(data);
-    listeners['ollama-stream-error'].push(handler);
-    ipcRenderer.on('ollama-stream-error', handler);
-  },
-  removeStreamListeners: () => {
-    listeners['ollama-stream-chunk'].forEach(handler => ipcRenderer.removeListener('ollama-stream-chunk', handler));
-    listeners['ollama-stream-end'].forEach(handler => ipcRenderer.removeListener('ollama-stream-end', handler));
-    listeners['ollama-stream-error'].forEach(handler => ipcRenderer.removeListener('ollama-stream-error', handler));
-    listeners['ollama-stream-chunk'] = [];
-    listeners['ollama-stream-end'] = [];
-    listeners['ollama-stream-error'] = [];
-  },
 
   // Local stream methods
   localStream: (data) => ipcRenderer.send('local-stream', data),
-  stopLocalStream: () => ipcRenderer.send('local-stream-stop'),
+  stopLocalStream: () => ipcRenderer.send('stop-local-stream'), // Fixed: was 'local-stream-stop'
   onLocalStreamChunk: (callback) => {
     const handler = (_, data) => callback(data);
     listeners['local-stream-chunk'].push(handler);

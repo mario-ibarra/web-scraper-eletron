@@ -1,3 +1,4 @@
+//src/ipcHandlers/index.js
 const modelHandlers = require('./modelHandlers');
 const chatHandlers = require('./chatHandlers');
 const fileHandlers = require('./fileHandlers');

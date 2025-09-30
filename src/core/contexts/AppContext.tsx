@@ -1,3 +1,4 @@
+// src/core/contexts/AppContext.tsx
 import React, { createContext, useContext, ReactNode } from 'react';
 import { useChatState } from './chatContext';
 import { useModelState } from './modelContext';
@@ -17,12 +18,13 @@ export interface Chat {
   createdAt: string;
   updatedAt: string;
   tokenCount?: number;
+  hidden?: boolean; // Add hidden property
 }
 
 export interface Model {
   model: string;
   name: string;
-  source: 'ollama' | 'local';
+  source: 'local'; // Changed from 'ollama' | 'local' to just 'local'
   size?: number;
   modified_at?: string;
   [key: string]: any;
@@ -48,18 +50,20 @@ interface AppContextValue {
   onSelectChat: (id: string) => void;
   handleNewChat: () => void;
   handleDeleteChat: (id: string) => void;
+  handleDeleteChats: (ids: string[]) => void; // Add batch delete function
   handleRenameChat: (id: string, newTitle: string) => void;
   handleSendMessage: (userMessage: string, images?: string[]) => void;
   getCurrentChatTokenCount: () => number;
   resetTokenCount: () => void;
   isStreaming: boolean;
   handleStopStream: () => void;
+  handleToggleHidden: (id: string) => void; // Add this to the interface
 
   models: Model[];
   selectedModel: string;
   setSelectedModel: (model: string) => void;
-  modelSource: 'ollama' | 'local';
-  setModelSource: (source: 'ollama' | 'local') => void;
+  modelSource: 'local'; // Changed to always be local
+  setModelSource: (source: 'local') => void; // Function to maintain compatibility but always set to local
   modelsLoading: boolean;
   refreshModels: () => Promise<void>;
 }
@@ -92,9 +96,11 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     handleSelectChat,
     handleNewChat,
     handleDeleteChat,
+    handleDeleteChats, // Add the batch delete function
     handleRenameChat,
     setIsStreaming,
     appendAssistantMessageChunk,
+    handleToggleHidden, // Add this from chatState
   } = chatState;
 
   const {
@@ -107,6 +113,12 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     refreshModels,
   } = modelState;
 
+  // Override modelSource to always be 'local' and setModelSource to do nothing
+  const currentModelSource: 'local' = 'local';
+  const setCurrentModelSource = (source: 'local') => {
+    // Do nothing - always local
+  };
+
   const currentChat = chats.find(chat => chat.id === currentChatId);
 
   const getCurrentChatTokenCount = (): number => {
@@ -114,7 +126,7 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   };
 
   useStreamHandlers(
-    modelSource,
+    currentModelSource, // Always use local
     isStreaming,
     setIsStreaming,
     appendAssistantMessageChunk,
@@ -161,11 +173,8 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
       });
 
       if (messageHistoryForAPI.length > 0) {
-        if (modelSource === 'ollama') {
-          window.electronAPI.streamChat({ model: selectedModel, messages: messageHistoryForAPI });
-        } else {
-          window.electronAPI.localStream({ model: selectedModel, messages: messageHistoryForAPI });
-        }
+        // Always use local stream since we removed ollama
+        window.electronAPI.localStream({ model: selectedModel, messages: messageHistoryForAPI });
       }
 
       return updatedChats;
@@ -173,11 +182,8 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   };
 
   const handleStopStream = () => {
-    if (modelSource === 'ollama') {
-      window.electronAPI.stopStream();
-    } else {
-      window.electronAPI.stopLocalStream();
-    }
+    // Always use local stream stop since we removed ollama
+    window.electronAPI.stopLocalStream();
     setIsStreaming(false);
   };
 
@@ -188,17 +194,19 @@ const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     onSelectChat: handleSelectChat,
     handleNewChat,
     handleDeleteChat,
+    handleDeleteChats, // Add batch delete to context
     handleRenameChat,
     handleSendMessage,
     getCurrentChatTokenCount,
     resetTokenCount,
     isStreaming,
     handleStopStream,
+    handleToggleHidden, // Add this to the context value
     models,
     selectedModel,
     setSelectedModel,
-    modelSource,
-    setModelSource,
+    modelSource: currentModelSource, // Always local
+    setModelSource: setCurrentModelSource, // No-op function
     modelsLoading,
     refreshModels,
   };

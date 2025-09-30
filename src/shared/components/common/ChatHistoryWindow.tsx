@@ -18,9 +18,11 @@ interface Message {
 interface Chat {
   id: string;
   title: string;
-  messages?: Message[];
-  createdAt?: string;
-  updatedAt?: string;
+  messages: Message[];
+  createdAt: string;
+  updatedAt: string;
+  tokenCount?: number;
+  hidden?: boolean;
 }
 
 // Define component props
@@ -37,7 +39,8 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
     handleSendMessage,
     isStreaming,
     handleStopStream,
-    handleDeleteChat, // We'll use this for bulk delete
+    handleDeleteChat,
+    handleDeleteChats, // Use the batch delete function
   } = useAppContext();
 
   const selectedChat = chats.find(c => c.id === currentChatId);
@@ -47,6 +50,7 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
   const [chatToDelete, setChatToDelete] = useState<string | null>(null);
   const [showBulkDeleteConfirm, setShowBulkDeleteConfirm] = useState(false);
   const [chatsToDelete, setChatsToDelete] = useState<string[]>([]);
+  const [isTableVisible, setIsTableVisible] = useState(true); // State to control table visibility
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -70,14 +74,16 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
     setChatToDelete(null);
   };
 
-  // New function for bulk delete
+  // FIXED: Bulk delete function - now uses the batch delete
   const requestDeleteSelectedChats = (ids: string[]) => {
     setChatsToDelete(ids);
     setShowBulkDeleteConfirm(true);
   };
 
   const confirmDeleteSelectedChats = () => {
-    chatsToDelete.forEach(id => handleDeleteChat(id));
+    // Use the batch delete function to delete all at once
+    handleDeleteChats(chatsToDelete);
+
     setShowBulkDeleteConfirm(false);
     setChatsToDelete([]);
   };
@@ -87,22 +93,40 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
     setChatsToDelete([]);
   };
 
+  const toggleTableVisibility = () => {
+    setIsTableVisible(!isTableVisible);
+  };
+
   return (
     <div className="flex flex-col h-full w-full p-4 bg-gray-900 text-white">
       {/* --- HEADER --- */}
       <h2 className="text-lg font-bold mb-4 flex-shrink-0">Chat History</h2>
 
-      {/* --- HISTORY TABLE --- */}
-      <div className="flex-shrink-0 border border-gray-700 rounded-lg">
+      {/* --- HISTORY TABLE (with visibility toggle) --- */}
+      <div className={`flex-shrink-0 border border-gray-700 rounded-lg mb-4 ${isTableVisible ? '' : 'hidden'}`}>
         <ChatHistoryTable
           chats={chats}
           onSelectChat={onSelectChat}
           onRenameChat={onRenameChat}
           onDeleteChat={requestDeleteChat}
-          onDeleteSelectedChats={requestDeleteSelectedChats} // New prop
+          onDeleteSelectedChats={requestDeleteSelectedChats}
           activeChatId={currentChatId}
+          isTableVisible={isTableVisible}
+          onToggleTableVisibility={toggleTableVisibility}
         />
       </div>
+
+      {/* Show button to expand table if it's hidden */}
+      {!isTableVisible && (
+        <div className="mb-4">
+          <button
+            onClick={toggleTableVisibility}
+            className="flex items-center space-x-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm"
+          >
+            <span>Show Chat History</span>
+          </button>
+        </div>
+      )}
 
       {/* --- MESSAGE LIST --- */}
       <div className="flex-1 overflow-y-auto my-4 space-y-4 pr-2">
@@ -117,7 +141,7 @@ const ChatHistoryWindow: React.FC<ChatHistoryWindowProps> = ({ onRenameChat, onD
           ))
         ) : (
           <div className="flex h-full items-center justify-center text-gray-500">
-            <p>Select a chat from the history to continue the conversation.</p>
+            <p>No chat selected. Select a chat from the history above.</p>
           </div>
         )}
         <div ref={messagesEndRef} />

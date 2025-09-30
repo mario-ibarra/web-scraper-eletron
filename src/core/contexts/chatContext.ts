@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useLocalStorage } from '@/core/hooks/useLocalStorage';
+import { useLocalStorage } from '@/core/hooks/useLocalStorage'; // Use the original hook
 import { v4 as uuidv4 } from 'uuid';
 import { Chat, Message } from './AppContext';
 import { useTokenCounter } from '@/core/hooks/useTokenCounter'; // Import the hook here
@@ -35,23 +35,54 @@ export const useChatState = () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       tokenCount: 0,
+      hidden: false, // Add hidden property with default value
     };
     console.log('[ChatContext] Creating new chat:', newChat);
     setChats(prevChats => [newChat, ...prevChats]);
     setCurrentChatId(newChat.id);
   };
 
+  // FIXED: Batch delete function - single state update
+  const handleDeleteChats = (ids: string[]) => {
+    const idsSet = new Set(ids);
+    setChats(prevChats => {
+      const filteredChats = prevChats.filter(chat => !idsSet.has(chat.id));
+
+      // If any of the deleted chats was the current chat, clear current chat
+      if (idsSet.has(currentChatId || '')) {
+        setCurrentChatId(null);
+      }
+
+      return filteredChats;
+    });
+  };
+
   const handleDeleteChat = (id: string) => {
-    setChats(prevChats => prevChats.filter(chat => chat.id !== id));
-    if (currentChatId === id) {
-      setCurrentChatId(null);
-    }
+    setChats(prevChats => {
+      const filteredChats = prevChats.filter(chat => chat.id !== id);
+
+      // If the deleted chat was the current chat, clear current chat
+      if (currentChatId === id) {
+        setCurrentChatId(null);
+      }
+
+      return filteredChats;
+    });
   };
 
   const handleRenameChat = (id: string, newTitle: string) => {
     setChats(prevChats =>
       prevChats.map(chat =>
         chat.id === id ? { ...chat, title: newTitle, updatedAt: new Date().toISOString() } : chat
+      )
+    );
+  };
+
+  // NEW: Toggle chat visibility
+  const handleToggleHidden = (id: string) => {
+    setChats(prevChats =>
+      prevChats.map(chat =>
+        chat.id === id ? { ...chat, hidden: !chat.hidden } : chat
       )
     );
   };
@@ -128,7 +159,8 @@ export const useChatState = () => {
         id: currentChat.id,
         title: currentChat.title,
         tokenCount: currentChat.tokenCount,
-        messages: currentChat.messages.length
+        messages: currentChat.messages.length,
+        hidden: currentChat.hidden,
       });
     }
   }, [chats, currentChatId]);
@@ -144,7 +176,9 @@ export const useChatState = () => {
     handleSelectChat,
     handleNewChat,
     handleDeleteChat,
+    handleDeleteChats, // Add the batch delete function
     handleRenameChat,
+    handleToggleHidden, // Add this to the return object
     updateChatMessages, // Kept for now if used elsewhere
     updateChatTokenCount, // Kept for now if used elsewhere
     appendAssistantMessageChunk, // Export the new atomic function
