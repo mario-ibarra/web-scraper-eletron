@@ -36,3 +36,5 @@ dist/
 release/
 *.exe
 *.nupkg
+# Ignore local models
+/public/models/public/models/
