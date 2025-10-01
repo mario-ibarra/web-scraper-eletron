@@ -1,17 +1,25 @@
-//src/ipcHandlers/index.js
+// src/ipcHandlers/index.js
+
 const modelHandlers = require('./modelHandlers');
 const chatHandlers = require('./chatHandlers');
 const fileHandlers = require('./fileHandlers');
+// Add any other handlers you create here
 
-function registerIpcHandlers(ipcMain, dialog) {
+/**
+ * Registers all application IPC handlers with the main process.
+ * @param {import('electron').IpcMain} ipcMain - The IpcMain instance from Electron.
+ */
+function registerAll(ipcMain) {
   console.log('[IPC] Registering all application IPC handlers...');
 
-  // Register all handler modules
   modelHandlers.register(ipcMain);
-  chatHandlers.register(ipcMain, dialog);
-  fileHandlers.register(ipcMain, dialog);
+  chatHandlers.register(ipcMain);
+  fileHandlers.register(ipcMain);
+  // Add calls to other handlers' register functions here
 
   console.log('[IPC] All handlers registered successfully.');
 }
 
-module.exports = { registerIpcHandlers };
+module.exports = {
+  registerAll,
+};

@@ -8,6 +8,9 @@ interface ChatMessageProps {
 }
 
 const ChatMessage: React.FC<ChatMessageProps> = ({ role, content, images }) => {
+  if (role === 'assistant') {
+    console.log("Raw AI Response:", JSON.stringify(content));
+  }
   const messageRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom when content changes

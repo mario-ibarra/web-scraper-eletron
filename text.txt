@@ -5,7 +5,7 @@ Current Status: ✅ OLLAMA-INDEPENDENCE ACHIEVED!
 ✅ Electron ↔ Python Flask communication: WORKING
 ✅ Local GGUF model inference: WORKING
 ✅ Real responses from tinyllama: CONFIRMED
-✅ Streaming responses: WORKING but stops after few tokens
+✅ Streaming responses: WORKING 
 
 **Current folder structure:**
 my-ai-swiss-knife/
@@ -80,7 +80,6 @@ C. Error Handling & Recovery
 Phase 2: Advanced Features
 A. Larger Model Support
 # Update llama_cpp.py for larger models:
-- Increase n_ctx for longer contexts
 - Add GPU acceleration support
 - Implement model quantization options
 - Add memory management for large models
@@ -106,7 +105,8 @@ B. Advanced UI Features
  3. Add export/import functionality
  4. Create theme customization
 
-**Current issue to fix first:**
-The app takes now long time to launch due to it scans the ./public/models and for some reason duplicates the models in the folder from 2 to 23
 Quick note: the folder structure have not been fully updated but is very close to what we have now.
 Do not produce any files as all files exist just let me know which ones you want to see and I pasted in chat.
+**Current issue to fix first:**
+When chatting with the tinyllama the cursor does not back to the chatInput to continue the chat, it was working before with the Ollama models and before many refactoring phases,
+Make the download model work to be able to test with a larger model, the functionality of the app is similar to that of ComfyUI where the app is shipped with a tiny model and then the user downloas the model into the models folder, in my case under backend/public/models, please help organize the folder structure, I have in the backend/models >bin folder, local_models.json, model_manager.py, and then the models lives in backend/public/models where now I have a tinyllama and a granite3.3 that does not show in model drop down, which files do you want to see first!
