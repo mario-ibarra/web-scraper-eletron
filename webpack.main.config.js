@@ -24,15 +24,6 @@ module.exports = {
   },
 
   /**
-   * THE FIX for the "fetch is not a function" error.
-   * This tells Webpack to not bundle 'node-fetch' and to use the
-   * version from node_modules at runtime.
-   */
-  externals: {
-    'node-fetch': 'commonjs node-fetch',
-  },
-
-  /**
    * Configure how modules are resolved.
    * We are not including the 'alias' line that caused previous errors.
    */

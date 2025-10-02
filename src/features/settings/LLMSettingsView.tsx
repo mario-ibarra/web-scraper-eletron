@@ -76,6 +76,7 @@ const LLMSettingsView: React.FC<SettingsSidebarProps> = ({ isOpen, onClose }) =>
             </button>
           </div>
         </div>
+        
       </div>
     </div>
   );

@@ -13,24 +13,28 @@ class WindowManager {
     const mainWindow = new BrowserWindow({
       width: 1280,
       height: 800,
-      icon: this.isDev
-        ? path.join(__dirname, '..', 'assets', 'app-icon.ico') // Updated path
-        : path.join(process.resourcesPath, 'src', 'assets', 'app-icon.ico'),
+      // Icon pathing is handled by forge.config.js, so we don't need complex logic here
       webPreferences: {
-        nodeIntegration: false,
-        contextIsolation: true,
         preload: this.mainWindowPreloadWebpackEntry,
       },
     });
+
+    // This logic correctly handles dev vs. production URLs
     mainWindow.loadURL(this.mainWindowWebpackEntry);
+
+    if (this.isDev) {
+      mainWindow.webContents.openDevTools();
+    }
     return mainWindow;
   }
 
   createMenu() {
+    // This is a good starter menu
     const template = [
-      { label: 'File', submenu: [{ role: 'quit' }] },
-      { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }] },
-      { label: 'View', submenu: [{ role: 'reload' }, { role: 'toggleDevTools' }, { type: 'separator' }, { role: 'togglefullscreen' }] }
+      { role: 'fileMenu' },
+      { role: 'editMenu' },
+      { role: 'viewMenu' },
+      { role: 'windowMenu' }
     ];
     const menu = Menu.buildFromTemplate(template);
     Menu.setApplicationMenu(menu);

@@ -1,4 +1,4 @@
-// src/forge.config.js
+// forge.config.js
 const path = require('path');
 
 module.exports = {
@@ -7,7 +7,13 @@ module.exports = {
     icon: path.resolve(__dirname, 'src/assets/app-icon'),
     extraResource: [
       path.resolve(__dirname, 'backend'),
-      './public/models'] 
+    ],
+    // --- THIS IS THE FIX ---
+    // The 'prune' option tells the packager whether to remove "unused"
+    // modules. Because Webpack hides the usage of 'node-fetch' from
+    // the packager's analysis, we must disable pruning to ensure
+    // all our production dependencies are included.
+    prune: false,
   },
   rebuildConfig: {},
   makers: [
@@ -27,7 +33,7 @@ module.exports = {
       name: '@electron-forge/plugin-webpack',
       config: {
         mainConfig: './webpack.main.config.js',
-        devContentSecurityPolicy: `default-src 'self' 'unsafe-inline' data:; script-src 'self' 'unsafe-eval' data:; connect-src 'self' http://127.0.0.1:5000`,
+        devContentSecurityPolicy: `default-src 'self' 'unsafe-inline' data:; script-src 'self' 'unsafe-eval' data:; connect-src 'self' http://127.0.0.1:5001`,
         renderer: {
           config: './webpack.renderer.config.js',
           entryPoints: [

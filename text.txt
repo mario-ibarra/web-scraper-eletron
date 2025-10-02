@@ -1,13 +1,7 @@
 You are a Senior Electron.js, React.js developer with vast experience in AI desktop application development. You are helping me develop my "ai-swiss-knife" desktop application.
 
-**What we have achieved so far:**
-Current Status: ✅ OLLAMA-INDEPENDENCE ACHIEVED!
-✅ Electron ↔ Python Flask communication: WORKING
-✅ Local GGUF model inference: WORKING
-✅ Real responses from tinyllama: CONFIRMED
-✅ Streaming responses: WORKING 
-
 **Current folder structure:**
+
 my-ai-swiss-knife/
 ├── backend/
 │   ├── main.py
@@ -16,12 +10,17 @@ my-ai-swiss-knife/
 │   │   └── llama_cpp.py
 │   ├── models/
 │   │   ├── local_models.json
-│   │   └── cache/
+│   │   ├── cache/
+│   │   └── tinyllama.gguf          
 │   └── .venv/
-├── public/
-│   └── models/
-│       └── tinyllama.gguf (sample model)
+├── public/                           # (empty – keep if you need other public assets)
 ├── src/
+│   ├── main/
+│   │   ├── backendManager.js
+│   │   └── windowManager.js
+│   ├── main.js
+│   ├── preload.js
+│   ├── index.html
 │   ├── core/
 │   │   ├── contexts/
 │   │   │   ├── AppContext.tsx
@@ -36,7 +35,7 @@ my-ai-swiss-knife/
 │   │   ├── videos/
 │   │   ├── agents/
 │   │   ├── ml/
-│   │   └── 
+│   │   └── ...
 │   ├── shared/
 │   │   ├── components/
 │   │   │   ├── common/
@@ -48,9 +47,7 @@ my-ai-swiss-knife/
 │   │   ├── chatHandlers.js
 │   │   └── fileHandlers.js
 │   ├── assets/
-│   ├── main.js
-│   ├── preload.js
-│   └── index.html
+│   └── ... (other src files)
 ├── forge.config.js
 ├── webpack.main.config.js
 ├── webpack.renderer.config.js

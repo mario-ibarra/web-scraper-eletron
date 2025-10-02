@@ -1,5 +1,8 @@
 // src/shared/components/common/ChatMessage.tsx
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import CodeBlock from './CodeBlock'; // Import our custom component
 
 interface ChatMessageProps {
   role: string;
@@ -8,26 +11,34 @@ interface ChatMessageProps {
 }
 
 const ChatMessage: React.FC<ChatMessageProps> = ({ role, content, images }) => {
-  if (role === 'assistant') {
-    console.log("Raw AI Response:", JSON.stringify(content));
-  }
-  const messageRef = useRef<HTMLDivElement>(null);
-
-  // Auto-scroll to bottom when content changes
-  useEffect(() => {
-    if (messageRef.current) {
-      messageRef.current.scrollTop = messageRef.current.scrollHeight;
-    }
-  }, [content]);
-
   const isUser = role === 'user';
   const isAssistant = role === 'assistant';
 
+  // --- THIS IS THE FIX ---
+  // We create a component mapping for react-markdown.
+  // We tell it: "Whenever you encounter a 'code' element in the markdown,
+  // instead of rendering a regular <code> tag, render our custom <CodeBlock> component."
+  const markdownComponents = {
+    code: ({node, inline, className, children, ...props}: {
+      node?: unknown;
+      inline?: boolean;
+      className?: string;
+      children?: React.ReactNode;
+      [key: string]: any;
+    }) => (
+      <CodeBlock
+        node={node}
+        inline={inline}
+        className={className}
+        {...props}
+      >
+        {children}
+      </CodeBlock>
+    ),
+  };
+
   return (
-    <div
-      ref={messageRef}
-      className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}
-    >
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}>
       <div
         className={`max-w-4xl rounded-lg p-4 ${isUser
             ? 'bg-blue-600 text-white ml-10'
@@ -39,9 +50,17 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ role, content, images }) => {
         <div className="font-semibold mb-1">
           {isUser ? 'You' : isAssistant ? 'AI Assistant' : role}
         </div>
-        <div className="whitespace-pre-wrap break-words">
-          {content}
+
+        {/* Replace the simple div with the ReactMarkdown component */}
+        <div className="prose prose-invert prose-sm max-w-none break-words">
+          <ReactMarkdown
+            components={markdownComponents}
+            remarkPlugins={[remarkGfm]}
+          >
+            {content}
+          </ReactMarkdown>
         </div>
+
         {images && images.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">
             {images.map((img, index) => (
@@ -53,9 +72,9 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ role, content, images }) => {
               />
             ))}
           </div>
-        )}
-      </div>
+          )}
     </div>
+    </div >
   );
 };
 
