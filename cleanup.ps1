@@ -1,5 +1,5 @@
 # cleanup.ps1
-Write-Host "Cleaning up ai-swiss-knife processes..." -ForegroundColor Green
+Write-Host "Cleaning up web-scraper-electron processes..." -ForegroundColor Green
 
 # Kill Python processes on port 5000
 $portProcesses = netstat -ano | Select-String ":5000"
@@ -16,7 +16,7 @@ if ($portProcesses) {
 # Kill Python processes related to your app
 Get-Process python* -ErrorAction SilentlyContinue | ForEach-Object {
     try {
-        if ($_.Path -like "*my-ai-swiss-knife*" -or $_.CommandLine -like "*my-ai-swiss-knife*") {
+        if ($_.Path -like "*web-scraper-electron*" -or $_.CommandLine -like "*web-scraper-electron*") {
             Write-Host "Killing Python process: $($_.Id)" -ForegroundColor Yellow
             Stop-Process -Id $_.Id -Force
         }

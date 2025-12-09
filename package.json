@@ -1,5 +1,5 @@
 {
-  "name": "my-ai-swiss-knife",
+  "name": "web-scraper-electron",
   "version": "1.0.0",
   "description": "A powerful AI desktop application",
   "main": ".webpack/main",
