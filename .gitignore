@@ -39,3 +39,17 @@ release/
 
 # Ignore local models
 /public/models
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+
+# Backend Models (Large files)
+backend/models/*.gguf
+backend/models/bin/
+backend/models/cache/
+
+# Build artifacts
+.webpack/
+
