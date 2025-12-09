@@ -9,6 +9,7 @@ sys.path.append(os.path.dirname(__file__))
 
 from inference.llama_cpp import get_llama_engine_instance, initialize_llama_engine
 from model_manager import ModelManager  # IMPORT the ModelManager class
+from job_scraper.service import get_job_scraper_service  # Job scraper service
 
 app = Flask(__name__)
 
@@ -114,10 +115,50 @@ def test():
 def health():
     return jsonify({"status": "ok"})
 
+# --- JOB SCRAPER ENDPOINTS ---
+@app.route('/api/search_jobs', methods=['POST'])
+def search_jobs():
+    """Search for jobs across Norwegian job portals"""
+    try:
+        data = request.json
+        if data is None:
+            return jsonify({'error': 'No JSON payload received'}), 400
+        
+        keywords = data.get('keywords', '')
+        location = data.get('location', 'Norge')
+        sources = data.get('sources', ['nav'])
+        job_type = data.get('jobType', '')
+        date_posted = data.get('datePosted', '')
+        
+        if not keywords:
+            return jsonify({'error': 'Keywords are required'}), 400
+        
+        print(f"[FLASK] Job search request: keywords='{keywords}', sources={sources}")
+        
+        # Get the job scraper service
+        scraper_service = get_job_scraper_service()
+        
+        # Perform the search (synchronous wrapper)
+        result = scraper_service.search_sync(
+            keywords=keywords,
+            location=location,
+            sources=sources,
+            job_type=job_type,
+            date_posted=date_posted
+        )
+        
+        return jsonify(result)
+        
+    except Exception as e:
+        print(f"[FLASK] Error in search_jobs: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({'error': str(e), 'success': False, 'jobs': []}), 500
+
 # --- MAIN EXECUTION ---
 if __name__ == '__main__':
     if initialize_llama_engine():
         print("[FLASK] Starting server...")
-        app.run(host='127.0.0.1', port=5001, debug=False) # threaded=True is default in modern Flask
+        app.run(host='127.0.0.1', port=5500, debug=False) # threaded=True is default in modern Flask
     else:
         print("[FLASK] Failed to initialize llama engine. Server not started.")

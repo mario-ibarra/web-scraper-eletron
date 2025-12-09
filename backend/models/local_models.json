@@ -1,7 +1,7 @@
 {
   "tinyllama-1.1b-chat-v1.0.Q8_0.gguf": {
     "id": "tinyllama-1.1b-chat-v1.0.Q8_0.gguf",
-    "name": "Ttinyllama-1.1b-chat-v1.0.Q8_0.gguf",
+    "name": "tinyllama-1.1b-chat-v1.0.Q8_0.gguf",
     "path": "tinyllama-1.1b-chat-v1.0.Q8_0.gguf",
     "size": 766689824,
     "downloaded": false,

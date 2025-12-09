@@ -6,7 +6,7 @@ import {
   DocumentTextIcon,
   UserGroupIcon,
   CogIcon,
-  ArrowsPointingOutIcon,
+  BriefcaseIcon,
 } from '@heroicons/react/24/outline';
 import { useAppContext } from '@core/contexts/AppContext';
 
@@ -75,6 +75,13 @@ const Sidebar: React.FC<SidebarProps> = ({
           All Chats
         </button>
         <button
+          onClick={() => onNavigate('jobs')}
+          className="w-full text-left p-2 rounded-md hover:bg-gray-700 text-sm flex items-center gap-2"
+        >
+          <BriefcaseIcon className="h-5 w-5" />
+          Job Scraper
+        </button>
+        <button
           onClick={() => onNavigate('documents')}
           className="w-full text-left p-2 rounded-md hover:bg-gray-700 text-sm flex items-center gap-2"
         >
@@ -94,13 +101,6 @@ const Sidebar: React.FC<SidebarProps> = ({
         >
           <UserGroupIcon className="h-5 w-5" />
           Agents at Work
-        </button>
-        <button
-          onClick={() => onNavigate('ml')}
-          className="w-full text-left p-2 rounded-md hover:bg-gray-700 text-sm flex items-center gap-2"
-        >
-          <ArrowsPointingOutIcon className="h-5 w-5" />
-          Machine Learning
         </button>
         <button
           onClick={onOpenSettings}

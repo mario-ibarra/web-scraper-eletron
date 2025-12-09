@@ -11,7 +11,7 @@ function register(ipcMain) {
 
       const options = {
         hostname: '127.0.0.1',
-        port: 5001, // Changed from 5000 to 5001 to match your main.py
+        port: 5500, // Changed to 5500 to avoid conflicts
         path: '/api/test',
         method: 'GET',
         timeout: 1000
@@ -51,7 +51,7 @@ function register(ipcMain) {
     const postData = JSON.stringify(payload);
     const options = {
       hostname: '127.0.0.1',
-      port: 5001, // Changed from 5000 to 5001 to match your main.py
+      port: 5500, // Changed to 5500 to avoid conflicts
       path: '/api/local_stream', // Changed path to match main.py
       method: 'POST',
       headers: {

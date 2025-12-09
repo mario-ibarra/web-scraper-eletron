@@ -18,8 +18,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   downloadModel: (modelId) => ipcRenderer.invoke('downloadModel', modelId),
   deleteModel: (modelId) => ipcRenderer.invoke('deleteModel', modelId),
   setActiveModel: (modelId) => ipcRenderer.invoke('setActiveModel', modelId),
-  // --- ADD THIS LINE ---
   openModelsFolder: () => ipcRenderer.invoke('open-models-folder'),
+  importModel: () => ipcRenderer.invoke('import-model'),
+  onImportModelProgress: (callback) => {
+    const handler = (_, data) => callback(data);
+    ipcRenderer.on('import-model-progress', handler);
+    return () => ipcRenderer.removeListener('import-model-progress', handler);
+  },
 
 
   // Local stream methods
@@ -52,5 +57,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // File methods
   openImageDialog: () => ipcRenderer.invoke('dialog:open-image'),
   saveDialog: (options) => ipcRenderer.invoke('dialog:save', options),
-  writeFile: (filePath, content) => ipcRenderer.invoke('file:write', filePath, content)
+  writeFile: (filePath, content) => ipcRenderer.invoke('file:write', filePath, content),
+
+  // Job scraper methods
+  searchJobs: (filters) => ipcRenderer.invoke('searchJobs', filters),
+  openExternal: (url) => ipcRenderer.invoke('openExternal', url),
+  onJobSearchProgress: (callback) => {
+    const handler = (_, data) => callback(data);
+    ipcRenderer.on('job-search-progress', handler);
+    return () => ipcRenderer.removeListener('job-search-progress', handler);
+  },
 });

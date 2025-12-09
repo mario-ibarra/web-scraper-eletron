@@ -33,7 +33,7 @@ module.exports = {
       name: '@electron-forge/plugin-webpack',
       config: {
         mainConfig: './webpack.main.config.js',
-        devContentSecurityPolicy: `default-src 'self' 'unsafe-inline' data:; script-src 'self' 'unsafe-eval' data:; connect-src 'self' http://127.0.0.1:5001`,
+        devContentSecurityPolicy: `default-src 'self' 'unsafe-inline' data:; script-src 'self' 'unsafe-eval' data:; connect-src 'self' http://127.0.0.1:5500`,
         renderer: {
           config: './webpack.renderer.config.js',
           entryPoints: [

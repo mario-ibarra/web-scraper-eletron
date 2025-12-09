@@ -13,15 +13,16 @@ class BackendManager {
   getBackendPath() {
     // This logic is correct for packaged vs. dev environments.
     return this.isDev
-      ? path.join(__dirname, '..', '..', 'backend')
+      ? path.join(__dirname, '..', 'backend')
       : path.join(process.resourcesPath, 'backend');
   }
 
   getPythonPath() {
     const backendPath = this.getBackendPath();
-    const pythonExe = process.platform === 'win32'
-      ? path.join(backendPath, '.venv', 'Scripts', 'python.exe')
-      : path.join(backendPath, '.venv', 'bin', 'python');
+
+    const pythonExe = this.isDev
+      ? path.join(backendPath, '.venv', 'Scripts', 'python.exe') // dev-only
+      : path.join(backendPath, 'python.exe'); // bundled for production
 
     try {
       fs.accessSync(pythonExe);
@@ -29,7 +30,7 @@ class BackendManager {
       return pythonExe;
     } catch (e) {
       console.error(`[Electron] CRITICAL ERROR finding Python executable: ${e.message}`);
-      throw new Error('Python virtual environment not found in the packaged backend.');
+      throw new Error('Python executable not found in the expected backend location.');
     }
   }
 
@@ -60,13 +61,16 @@ class BackendManager {
         console.log(`[Python Backend]: ${output.trim()}`);
 
         if (!serverReady && (output.includes('Running on http://') || output.includes('* Running on'))) {
-          console.log('[Electron] ✅ Python process has started server, now verifying HTTP endpoint...');
-          this.waitForServerReady().then(() => {
-            if (!serverReady) {
-              serverReady = true;
-              resolve();
-            }
-          }).catch(reject);
+          console.log('[Electron] ✅ Python process has started server, waiting 1s before health check...');
+          // Give Flask a moment to fully bind to the port
+          setTimeout(() => {
+            this.waitForServerReady().then(() => {
+              if (!serverReady) {
+                serverReady = true;
+                resolve();
+              }
+            }).catch(reject);
+          }, 1000);
         }
       };
 
@@ -88,12 +92,13 @@ class BackendManager {
     });
   }
 
-  waitForServerReady(maxAttempts = 30, interval = 500) {
+  waitForServerReady(maxAttempts = 60, interval = 500) {
     return new Promise((resolve, reject) => {
       let attempts = 0;
       const checkServer = () => {
         attempts++;
-        http.get('http://127.0.0.1:5001/api/health', (res) => {
+        console.log(`[Electron] Health check attempt ${attempts}/${maxAttempts}...`);
+        http.get('http://127.0.0.1:5500/api/health', (res) => {
           if (res.statusCode === 200) {
             console.log('[Electron] ✅ Flask server is responding to HTTP requests.');
             resolve();

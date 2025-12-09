@@ -17,6 +17,7 @@ import DocumentView from '@features/documents/DocumentView';
 import VideoView from '@features/videos/VideoView';
 import AgentView from '@features/agents/AgentView';
 import MLView from '@features/ml/MLView';
+import JobScraperView from '@features/jobs/JobScraperView';
 import AppSettingsView from '@features/settings/AppSettingsView'
 import LLMSettingsView from '@features/settings/LLMSettingsView';
 
@@ -24,7 +25,7 @@ import LLMSettingsView from '@features/settings/LLMSettingsView';
 interface AppLayoutProps { }
 
 const AppLayout: React.FC<AppLayoutProps> = () => {
-  const [activeView, setActiveView] = useState<'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml' |'settings' | 'llm-settings'>('chat');
+  const [activeView, setActiveView] = useState<'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml' | 'jobs' | 'settings' | 'llm-settings'>('chat');
   
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   
@@ -50,7 +51,7 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
     setActiveView('chat');
   };
 
-  const handleNavigate = (view: 'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml' | 'settings' | 'llm-settings') => {
+  const handleNavigate = (view: 'chat' | 'history' | 'documents' | 'videos' | 'agents' | 'ml' | 'jobs' | 'settings' | 'llm-settings') => {
     setActiveView(view);
   };
   const toggleSettings = () => {
@@ -86,6 +87,8 @@ const AppLayout: React.FC<AppLayoutProps> = () => {
         return <AgentView />;
       case 'ml':
         return <MLView />;
+      case 'jobs':
+        return <JobScraperView />;
       case 'settings':
         return <AppSettingsView isOpen={true} onClose={() => setActiveView('chat')} />
 
